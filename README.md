@@ -52,6 +52,11 @@ A private review copy lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY
 | Add text reveal effect by words | Portfolio statement | Words go from 20% to full black one by one, tied to scroll position (matches the half-lit state in the design). |
 | Add zoom in on hover (see OTHER frame) | Portfolio categories | On hover the column widens, the photo grows from 189×276 to 287×419, the label moves to the top and "Discover" fades in (values from the hover frame). The first column grows right, the last grows left. Desktop with a mouse only. |
 | Add text reveal for the handwritten font | About card | Each handwritten line is written in left to right, one after another (1.6s per line, 1.1s apart). |
+| Keep the ratio of the image that the font overlays | About card, mobile | The small photo behind the handwriting is sized in em of the script, so it keeps the desktop proportion (111×153 behind 60px) at every size. |
+| A list of names on a turning wheel… turn it with the scroll | Featured stories | The section pins while you scroll through it; each scroll step turns the wheel to the next couple (middle name 60px black, neighbours 30px at 20%, the rest fade out above and below, with a slight 3D tilt). It pauses briefly on each name. The counter updates and the big photo crossfades (black and white, as in Figma). The four other couples use photos from elsewhere on the page as placeholders. |
+| Horizontal trigger scroll for images till the end of frame – from right to left | Photo strip | The section pins and vertical scrolling slides the 4232px photo row to the left until the end of the frame. The whole frame is scaled to fit the screen height (at 1440×900 the photos are about 70% of Figma size). The two lines of text stay put while the photos pass beneath them. Photos slide in as they enter. |
+| Scroll trigger – by first scroll the background colour changes as a slide in | Get in touch | When the section reaches the middle of the screen, a black panel slides up behind it and the type turns white (the second frame). Scrolling back up reverses it. The statement lights up word by word. |
+| Hover – spin 3 times the words slowly… landing on the 3rd – apply to all buttons | Every button and link | The label rolls up through three copies of itself over 1.6s and lands on the last one. Used on the nav, "/ view story", "/ connect", "/ read about", "/ connect with Jade", "/ send" and the footer links. Built as a vertical roll, like a slot machine. |
 
 Smooth scrolling uses [Lenis](https://github.com/darkroomengineering/lenis), as on the reference site. Timings live in one place: the `--t-*` variables at the top of section 6 in `global.css`.
 
@@ -61,6 +66,8 @@ All motion is turned off for visitors who ask for reduced motion, and all conten
 
 - Confirm the licence for Thesignature, or swap it for a free script font
 - Menu overlay (the MENU button has no design yet)
-- Real links for the categories, Connect and Read about
+- Real links for the categories, stories, Connect and Read about; the email address for "/ connect with Jade"
+- Hook the newsletter form up to a mail service (it doesn't send anything yet)
+- A cover photo for each featured story (four are placeholders)
 - Higher-resolution file for the large intro photo (Figma holds 756×1138 for a 660×933 frame, so it is soft on retina screens)
 - Mobile design review

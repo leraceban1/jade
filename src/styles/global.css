@@ -14,7 +14,7 @@ html { font-size: calc(100vw / 39); }
 
 /* 2. Tokens */
 :root {
-	--color-bg: #fffffd;
+	--color-bg: #fdfcf8;
 	--color-fg: #000;
 	--color-line: rgba(0, 0, 0, 0.2);
 	--color-dim: rgba(0, 0, 0, 0.2);
@@ -194,9 +194,26 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .js [data-write].is-in .line__inner { clip-path: inset(-20% -5% -20% 0); }
 
 /* d) Words light up as the block scrolls through the screen.
-      Figma note: "Add text reveal effect by words". */
-.js [data-words] .word { color: var(--color-dim); transition: color 0.6s linear; }
-.js [data-words] .word.is-lit { color: var(--color-fg); }
+      Figma note: "Add text reveal effect by words". Opacity, so the dim
+      words are 20% of whatever colour the text is (black or white). */
+.js [data-words] .word { opacity: 0.2; transition: opacity 0.6s linear; }
+.js [data-words] .word.is-lit { opacity: 1; }
+
+/* e) Buttons: on hover the label rolls through three copies, slowly, and
+      lands on the last one (identical to the first, so leaving resets it
+      invisibly). Styleguide note: "Hover – spin 3 times the words slowly…
+      apply to all buttons inside homepage". Markup: <Roll> component. */
+.roll { --roll-h: 1.2em; display: inline-block; vertical-align: top; overflow: hidden; height: var(--roll-h); line-height: var(--roll-h); }
+.display .roll { --roll-h: 0.95em; }
+.roll__track { display: flex; flex-direction: column; }
+.roll__track > span { display: block; height: var(--roll-h); white-space: nowrap; }
+@media (hover: hover) {
+	:is(a, button):hover .roll__track,
+	:is(a, button):focus-visible .roll__track {
+		transform: translateY(-75%);
+		transition: transform 1.6s cubic-bezier(0.45, 0, 0.15, 1);
+	}
+}
 
 @media (prefers-reduced-motion: reduce) {
 	.js [data-mask] .line__inner,
@@ -204,5 +221,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 	.js [data-write] .line__inner {
 		opacity: 1; transform: none; clip-path: none; transition: none;
 	}
-	.js [data-words] .word { color: inherit; }
+	.js [data-words] .word { opacity: 1; }
+	.roll__track { transform: none !important; }
 }

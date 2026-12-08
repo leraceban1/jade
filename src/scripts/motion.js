@@ -83,6 +83,13 @@ if (reduced || !('IntersectionObserver' in window)) {
     { rootMargin: '0px 0px -12% 0px' },
   );
   revealEls.forEach((el) => io.observe(el));
+  // Things in the last strip of the page can never reach the trigger line:
+  // reveal whatever is left once the bottom of the page is on screen.
+  window.addEventListener('scroll', function atEnd() {
+    if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return;
+    revealEls.forEach((el) => { el.classList.add('is-in'); io.unobserve(el); });
+    window.removeEventListener('scroll', atEnd);
+  }, { passive: true });
 }
 
 // ---- Words light up with scroll ------------------------------------------
@@ -121,3 +128,72 @@ document.querySelectorAll('[data-marquee]').forEach((el) => {
   if (!('IntersectionObserver' in window)) return;
   new IntersectionObserver(([e]) => el.classList.toggle('is-paused', !e.isIntersecting)).observe(el);
 });
+
+// ---- Scroll-driven sections ---------------------------------------------
+// One rAF-throttled scroll handler drives the story wheel, the horizontal
+// photo strip and the contact section's black slide-in.
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// Holds on each couple, then turns quickly to the next one.
+const settle = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+const wheels = [...document.querySelectorAll('[data-wheel]')].map((el) => ({
+  el,
+  pin: el.firstElementChild,
+  count: el.querySelector('[data-wheel-count]'),
+  steps: el.querySelectorAll('.wheel__name').length - 1,
+}));
+const strips = [...document.querySelectorAll('[data-strip]')].map((el) => ({
+  el,
+  track: el.querySelector('[data-strip-track]'),
+  view: el.querySelector('[data-strip-track]').parentElement,
+  dist: 0,
+}));
+const darks = [...document.querySelectorAll('[data-dark]')];
+
+function layoutStrips() {
+  for (const s of strips) {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // 1em = one Figma px × 10, shrunk so the photo area (91 units) fits
+    const fit = Math.min(rem, s.view.clientHeight / 91);
+    s.track.style.setProperty('--fit', `${fit}px`);
+    s.dist = Math.max(0, s.track.offsetWidth - window.innerWidth);
+    s.el.style.height = `${window.innerHeight + s.dist}px`;
+  }
+}
+
+function updateScroll() {
+  const vh = window.innerHeight;
+  for (const w of wheels) {
+    const r = w.el.getBoundingClientRect();
+    const travel = r.height - w.pin.offsetHeight;
+    const pinTop = Math.min(0, vh - w.pin.offsetHeight);
+    const p = travel > 0 ? clamp((pinTop - r.top) / travel, 0, 1) : 0;
+    const raw = p * w.steps;
+    const n = Math.min(Math.floor(raw), w.steps - 1);
+    const pos = n + settle(raw - n);
+    w.el.style.setProperty('--pos', pos.toFixed(4));
+    if (w.count) w.count.textContent = String(Math.round(pos) + 1).padStart(2, '0');
+  }
+  for (const s of strips) {
+    const top = s.el.getBoundingClientRect().top;
+    const p = s.dist ? clamp(-top / s.dist, 0, 1) : 0;
+    s.track.style.setProperty('--x', `${(-p * s.dist).toFixed(1)}px`);
+  }
+  for (const el of darks) {
+    el.classList.toggle('is-dark', el.getBoundingClientRect().top < vh * 0.55);
+  }
+}
+
+if (wheels.length || strips.length || darks.length) {
+  layoutStrips();
+  updateScroll();
+  document.fonts?.ready.then(() => { layoutStrips(); updateScroll(); });
+  let pending = false;
+  const onScroll = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { updateScroll(); pending = false; });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { layoutStrips(); updateScroll(); });
+}

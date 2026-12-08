@@ -1,0 +1,7 @@
+---
+// Button label that rolls on hover (see global.css 6e). Four copies: the
+// visible one plus three it rolls through, landing on the last.
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<span class="roll"><span class="roll__track"><span>{text}</span><span aria-hidden="true">{text}</span><span aria-hidden="true">{text}</span><span aria-hidden="true">{text}</span></span></span>

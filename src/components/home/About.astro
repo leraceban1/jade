@@ -3,6 +3,7 @@
 // handwritten font" – each handwritten line is written in, left to right.
 import Media from '../Media.astro';
 import Lines from '../Lines.astro';
+import Roll from '../Roll.astro';
 import veil from '../../assets/images/about-veil.jpg';
 import detail from '../../assets/images/about-detail.jpg';
 ---
@@ -27,8 +28,8 @@ import detail from '../../assets/images/about-detail.jpg';
       <p class="card__body center" data-mask data-split>My approach to photography is rooted in observing these details and preserving them with honesty, sensitivity and an appreciation for the understated.</p>
 
       <div class="card__links label">
-        <a href="#" data-mask><span class="line"><span class="line__inner">/ Connect</span></span></a>
-        <a href="#" data-mask><span class="line"><span class="line__inner">/ Read about</span></span></a>
+        <a href="#" data-mask><span class="line"><span class="line__inner"><Roll text="/ Connect" /></span></span></a>
+        <a href="#" data-mask><span class="line"><span class="line__inner"><Roll text="/ Read about" /></span></span></a>
       </div>
     </article>
   </div>
@@ -53,21 +54,22 @@ import detail from '../../assets/images/about-detail.jpg';
   .card__top { display: flex; justify-content: space-between; align-items: start; font-size: var(--fs-card); line-height: 1; }
   .card__kicker { font-size: inherit; font-weight: 500; }
   .card__links { display: flex; justify-content: space-between; font-size: var(--fs-card); line-height: 1; }
-  .card__links a { transition: opacity 0.3s; }
-  @media (hover: hover) { .card__links a:hover { opacity: 0.45; } }
   .card__body { font-size: var(--fs-card-body); line-height: 1.3; max-width: 28.5rem; justify-self: center; }
 
   .card__middle { position: relative; display: grid; place-items: center; }
   /* small photo behind the handwriting: a landscape frame turned upright,
      washed with cream at 58% (Figma "Rectangle 20") */
+  /* Sized in em of the handwriting so photo and script keep the Figma
+     ratio (111×153 behind 60px script) at every size. */
   .card__detail {
     position: absolute; inset: 0; margin: auto;
-    width: 11.1rem; height: 15.3rem;
+    font-size: min(4.4rem, 44px);
+    width: 1.85em; height: 2.55em;
     overflow: hidden;
   }
   .card__detail :global(.card__detail-img) {
     position: absolute; left: 50%; top: 50%;
-    width: 15.3rem; height: 11.1rem;
+    width: 2.55em; height: 1.85em;
     transform: translate(-50%, -50%) rotate(-90deg);
   }
   .card__detail::after { content: ''; position: absolute; inset: 0; background: rgba(254, 251, 244, 0.58); }
@@ -88,6 +90,6 @@ import detail from '../../assets/images/about-detail.jpg';
       width: 45.5rem; height: 63.8rem; min-height: 0;
       padding: 3rem 3rem 3rem 3.1rem;
     }
-    .card__script { font-size: var(--fs-script); }
+    .card__script, .card__detail { font-size: var(--fs-script); }
   }
 </style>

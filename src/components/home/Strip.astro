@@ -1,0 +1,89 @@
+---
+// Figma: wide "Intro Section" (45:1388, 4232px wide). Note: "Horizontal
+// trigger scroll for images till the end of frame – from right to left".
+//
+// The section pins to the screen and vertical scrolling slides the photo
+// row to the left until the end of the frame shows (motion.js sets the
+// section height and --x). Photos are placed in `em` copied from Figma
+// (px / 10, measured from the top of the first photo row, y 234), and the
+// row's font-size is set so the whole frame fits the screen height.
+import Media from '../Media.astro';
+import bride from '../../assets/images/marquee-bride.jpg';
+import bouquet from '../../assets/images/hero-bouquet.jpg';
+import shadows from '../../assets/images/strip-shadows.jpg';
+import walk from '../../assets/images/strip-couple-walk.jpg';
+import detail from '../../assets/images/about-detail.jpg';
+import gardenBride from '../../assets/images/strip-garden-bride.jpg';
+import veil from '../../assets/images/about-veil.jpg';
+import studio from '../../assets/images/strip-bride-studio.jpg';
+import arch from '../../assets/images/strip-arch-wide.jpg';
+import flower from '../../assets/images/stories-flower.jpg';
+import endLow from '../../assets/images/strip-end-low.jpg';
+
+// [image, alt, x, y, w, h] in Figma px
+const photos = [
+  [bride, 'Bride lifting her veil', 60, 868, 155, 226],
+  [bouquet, 'A hand holding a white bouquet', 103, 234, 189, 276],
+  [shadows, 'Couple in soft shadow', 481, 353, 493, 712],
+  [walk, 'A couple walking together', 1163, 286, 153, 224],
+  [detail, 'Wedding detail', 1163, 868, 189, 276],
+  [gardenBride, 'Bride in a garden', 1574, 353, 493, 712],
+  [veil, 'Bride lifting her veil outdoors', 2256, 286, 153, 224],
+  [studio, 'Bride in the studio', 2256, 868, 189, 276],
+  [arch, 'A couple under a stone arch', 2579, 353, 1116, 712],
+  [flower, 'A single white flower', 3908, 234, 189, 276],
+  [endLow, 'Wedding detail, black and white', 3865, 868, 155, 226],
+] as const;
+const em = (n: number) => `${n / 10}em`;
+---
+<section class="strip" data-strip aria-label="Your wedding">
+  <div class="strip__pin">
+    <div class="strip__text center">
+      <p class="lead" data-mask data-split>Your wedding is not a production, nor is it a collection of moments to be recreated for the camera.</p>
+      <p class="mono" data-mask data-split style="--delay: 0.2s">It is a day to be lived fully, surrounded by the people who mean the most to you.</p>
+    </div>
+    <div class="strip__view">
+      <div class="strip__track" data-strip-track>
+        {photos.map(([src, alt, x, y, w, h]) => (
+          <Media src={src} alt={alt} class="strip__photo"
+            style={`left:${em(x)};top:${em(y - 234)};width:${em(w)};height:${em(h)}`}
+            sizes={`${Math.round((w / 1440) * 100)}vw`} />
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* height is set by motion.js (screen height + distance to travel) */
+  .strip { position: relative; }
+  .strip__pin {
+    position: sticky; top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .strip__text {
+    padding: 4rem var(--edge) 0;
+    display: grid; justify-items: center; row-gap: 1.6rem;
+  }
+  .strip__text .lead { max-width: 49.8rem; }
+  .strip__text .mono { max-width: 31.2rem; }
+  .strip__view { position: relative; flex: 1; margin: 3rem 0 4rem; }
+  /* 1em = 1 Figma px × 10, shrunk if needed so the 91-unit-tall photo
+     area fits the space left under the text */
+  .strip__track {
+    --fit: 1rem;
+    position: absolute; left: 0; top: 50%;
+    font-size: var(--fit);
+    width: 423.2em; height: 91em;
+    transform: translate3d(var(--x, 0px), -50%, 0);
+    will-change: transform;
+  }
+  .strip__track :global(.strip__photo) { position: absolute; }
+
+  @media (min-width: 64em) {
+    .strip__text { padding-top: 9rem; row-gap: 2.6rem; }
+    .strip__view { margin: 4rem 0 5rem; }
+  }
+</style>

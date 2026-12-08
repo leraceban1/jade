@@ -4,13 +4,18 @@
 // sequence (6 words + 6 photos) is rendered twice so the loop is seamless.
 import Media from '../Media.astro';
 import { site } from '../../data/site';
+import type { ImageMetadata } from 'astro';
 import veilFace from '../../assets/images/marquee-veil-face.jpg';
 import bride from '../../assets/images/marquee-bride.jpg';
 import garden from '../../assets/images/marquee-garden.jpg';
 
-interface Props { class?: string; style?: string }
+interface Props {
+  class?: string;
+  style?: string;
+  photos?: { src: ImageMetadata; alt: string }[];
+}
 const { class: className, style } = Astro.props;
-const photos = [
+const photos = Astro.props.photos ?? [
   { src: veilFace, alt: 'Close-up of a face behind a sheer veil' },
   { src: bride, alt: 'Bride lifting her veil in a dark room' },
   { src: garden, alt: 'Garden seen through an archway' },

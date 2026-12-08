@@ -1,0 +1,136 @@
+---
+// Figma: "Featured stories" (45:1206). Note: "A list of names on a turning
+// wheel: the word in the middle stands out while the rest fade away above
+// and below. Turn it with the scroll…"
+//
+// The section is taller than the screen; its content stays pinned while you
+// scroll through it, and the scroll turns the wheel one couple at a time
+// (motion.js sets --pos, 0 → 4). Everything else is CSS: each name and photo
+// works out its distance from the middle, d = index − pos, and moves, scales
+// and fades from that. Without JS it shows the design state (Mary + Ben).
+import Media from '../Media.astro';
+import Roll from '../Roll.astro';
+import table from '../../assets/images/stories-table.jpg';
+import flower from '../../assets/images/stories-flower.jpg';
+import maryBen from '../../assets/images/stories-mary-ben.jpg';
+// Placeholder photos for the other couples (replace with each story's cover)
+import wall from '../../assets/images/intro-couple-wall.jpg';
+import couples from '../../assets/images/portfolio-couples.jpg';
+import hero from '../../assets/images/hero-couple.jpg';
+import veil from '../../assets/images/about-veil.jpg';
+
+const stories = [
+  { names: 'Alex + Anna', src: wall },
+  { names: 'Danielle + Chris', src: couples },
+  { names: 'Mary + Ben', src: maryBen },
+  { names: 'Kate + Nick', src: hero },
+  { names: 'Sandra + Tony', src: veil },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="stories" data-wheel style="--pos: 2" aria-label="Featured stories">
+  <div class="stories__pin">
+    <div class="stories__stage stage" style="--h-stage: 97.1rem; --mh-stage: 70rem;">
+      <h2 class="label place" data-mask style="--x: 6rem; --y: 15rem; --mx: 1.6rem; --my: 4rem">
+        <span class="line"><span class="line__inner">Featured stories</span></span>
+      </h2>
+
+      <ol class="wheel place" style="--x: 6rem; --y: 26rem; --w: 56rem; --h: 40.2rem; --mx: 1.6rem; --my: 8rem; --mw: 35.8rem; --mh: 20rem">
+        {stories.map((s, i) => (
+          <li class="wheel__name display" style={`--i: ${i}`}>
+            <a href="#">{s.names}</a>
+          </li>
+        ))}
+      </ol>
+
+      <a href="#" class="stories__view label place" style="--x: 57.6rem; --y: 47.6rem; --w: 17rem; --mx: 20.4rem; --my: 18.6rem; --mw: 17rem">
+        <Roll text="/ view story" />
+      </a>
+
+      <Media src={table} alt="A set wedding table" class="place"
+        style="--x: 63.4rem; --y: 15rem; --w: 11.2rem; --h: 16.4rem; --mx: 1.6rem; --my: 34rem; --mw: 7.6rem; --mh: 11.1rem"
+        sizes="(min-width: 1024px) 8vw, 20vw" />
+
+      <div class="stories__main place" data-rise
+        style="--x: 76.6rem; --y: 15rem; --w: 48.2rem; --h: 67.1rem; --mx: 10.4rem; --my: 34rem; --mw: 18.2rem; --mh: 25.3rem">
+        {stories.map((s, i) => (
+          <Media src={s.src} alt={`${s.names}, wedding story`} rise={false} class="stories__img"
+            style={`--i: ${i}`} sizes="(min-width: 1024px) 34vw, 47vw" />
+        ))}
+      </div>
+
+      <Media src={flower} alt="A single white flower" class="place"
+        style="--x: 126.8rem; --y: 65.7rem; --w: 11.2rem; --h: 16.4rem; --mx: 29.8rem; --my: 48.2rem; --mw: 7.6rem; --mh: 11.1rem"
+        sizes="(min-width: 1024px) 8vw, 20vw" />
+
+      <p class="stories__count display place" aria-hidden="true"
+        style="--x: 6rem; --y: 76.1rem; --mx: 1.6rem; --my: 63rem">
+        <span data-wheel-count>03</span>/<small>{pad(stories.length)}</small>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Scroll room: one step per couple. Height of the pinned part + steps. */
+  .stories { --steps: 4; height: calc(70rem + var(--steps) * 45svh); }
+  .stories__pin {
+    position: sticky;
+    /* pin when the whole stage is on screen, or its bottom if it's taller */
+    top: min(0px, calc(100svh - 70rem));
+  }
+  @media (min-width: 64em) {
+    .stories { height: calc(97.1rem + var(--steps) * 45svh); }
+    .stories__pin { top: min(0px, calc(100svh - 97.1rem)); }
+  }
+
+  /* --- the wheel --- */
+  .wheel {
+    font-size: min(3.6rem, 36px);
+    perspective: 12em;
+    list-style: none;
+  }
+  @media (min-width: 64em) { .wheel { font-size: var(--fs-display); } }
+  .wheel__name {
+    --d: calc(var(--i) - var(--pos));
+    --a: max(var(--d), calc(var(--d) * -1));         /* |d| */
+    --c1: clamp(-1, var(--d), 1);
+    --c2: clamp(-2, var(--d), 2);
+    --c4: clamp(-4, var(--d), 4);
+    position: absolute;
+    left: 0; top: 50%;
+    font-size: inherit;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+    transform-origin: 0 50%;
+    /* Figma spacing: neighbours 1.28em from the middle, the next 0.97em
+       further, then tighter as they go round the back of the wheel */
+    transform:
+      translateY(calc(-50% + (var(--c1) * 1.28 + (var(--c2) - var(--c1)) * 0.97 + (var(--c4) - var(--c2)) * 0.8) * 1em))
+      rotateX(calc(var(--c2) * -24deg))
+      scale(calc(1 - 0.5 * min(var(--a), 1)));
+    /* middle 100%, neighbours 20% (as in Figma), beyond that fading out */
+    opacity: calc(1 - 0.8 * min(var(--a), 1) - 0.2 * clamp(0, var(--a) - 2.2, 1));
+    pointer-events: none;
+  }
+  .wheel__name a { pointer-events: auto; }
+
+  /* --- photos: each couple's photo is laid over the previous one --- */
+  .stories__main { overflow: hidden; }
+  .stories__main :global(.stories__img) {
+    --d: calc(var(--i) - var(--pos));
+    position: absolute; inset: 0;
+    opacity: clamp(0, 1 - var(--d) * 1.5, 1);
+  }
+  .stories__main :global(.stories__img img) {
+    transform: scale(calc(1 + 0.12 * clamp(0, var(--d), 1)));
+    filter: grayscale(1); /* Figma: saturation −100 on the main photo */
+  }
+
+  .stories__view { text-align: right; font-size: var(--fs-mono); }
+  .stories__count { line-height: 0.9; letter-spacing: -0.03em; font-size: min(3.6rem, 36px); }
+  .stories__count small { font-size: 50%; opacity: 0.2; }
+  @media (min-width: 64em) { .stories__count { font-size: var(--fs-display); } }
+</style>

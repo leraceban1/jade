@@ -3,6 +3,7 @@
 // the looping name bar.
 import Media from '../Media.astro';
 import Lines from '../Lines.astro';
+import Roll from '../Roll.astro';
 import Marquee from './Marquee.astro';
 import { site } from '../../data/site';
 import couple from '../../assets/images/hero-couple.jpg';
@@ -15,13 +16,13 @@ import pearls from '../../assets/images/hero-pearls.jpg';
       <span class="line"><span class="line__inner">{site.first}</span></span>
     </a>
     <a href="#portfolio" class="nav__link nav__link--portfolio mono d-only">
-      <span class="line"><span class="line__inner">Portfolio</span></span>
+      <span class="line"><span class="line__inner"><Roll text="Portfolio" /></span></span>
     </a>
-    <a href="#about" class="nav__link nav__link--contact mono d-only">
-      <span class="line"><span class="line__inner">Contact</span></span>
+    <a href="#contact" class="nav__link nav__link--contact mono d-only">
+      <span class="line"><span class="line__inner"><Roll text="Contact" /></span></span>
     </a>
     <button class="nav__menu display" type="button" aria-label="Open menu">
-      <span class="line"><span class="line__inner">Menu</span></span>
+      <span class="line"><span class="line__inner"><Roll text="Menu" /></span></span>
     </button>
   </header>
 
