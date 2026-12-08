@@ -146,54 +146,63 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* 6. Motion (driven by src/scripts/motion.js; everything stays visible
    without JS and with reduced motion)
 
-   Figma note: "Add mask in effect to the text elements and to the imagery
-   across all sections".
+   Slide-in transitions modelled on the reference site (glina-studio):
+   soft expo ease-out, long durations, neighbours arriving one by one.
+   Each plays once, when its element enters the screen. */
+:root {
+	--ease-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* GSAP expo.out */
+	--t-text: 1.8s;      /* one line of type */
+	--t-text-step: 0.14s; /* gap between lines */
+	--t-rise: 1.4s;      /* images and blocks */
+	--t-rise-step: 0.1s; /* gap between neighbours */
+}
 
-   a) Text mask: [data-mask] is split into lines; each line slides up from
-      behind its own mask, one after the other. */
-.line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-.line__inner { display: block; }
+/* a) Type: every line rises from behind its own mask with a slight tilt
+      that straightens as it lands. */
+.line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.line__inner { display: block; transform-origin: 0 0; }
 .js [data-mask] .line__inner {
-	transform: translateY(110%);
-	transition: transform 1.1s var(--ease-out);
-	transition-delay: calc(var(--delay, 0s) + var(--i, 0) * 0.09s);
+	transform: translateY(115%) rotate(3deg);
+	transition: transform var(--t-text) var(--ease-expo);
+	transition-delay: calc(var(--delay, 0s) + var(--i, 0) * var(--t-text-step));
 }
 .js [data-mask].is-in .line__inner { transform: none; }
 
-/* b) Image mask: the frame opens from the bottom while the photo settles
-      from a slight zoom. */
-.js [data-mask-img] {
-	clip-path: inset(100% 0 0 0);
-	transition: clip-path 1.4s var(--ease-out);
-	transition-delay: var(--delay, 0s);
+/* b) Images and blocks: rise 110px while fading in; photos also settle
+      from a slight zoom. Neighbours get --i from motion.js. */
+.js [data-rise] {
+	opacity: 0;
+	transform: translateY(110px);
+	transition: opacity var(--t-rise) var(--ease-expo), transform var(--t-rise) var(--ease-expo);
+	transition-delay: var(--delay, calc(var(--i, 0) * var(--t-rise-step)));
 }
-.js [data-mask-img] img {
-	transform: scale(1.25);
-	transition: transform 1.8s var(--ease-out);
-	transition-delay: var(--delay, 0s);
+.js [data-rise] img {
+	transform: scale(1.15);
+	transition: transform 2.4s var(--ease-expo);
+	transition-delay: var(--delay, calc(var(--i, 0) * var(--t-rise-step)));
 }
-.js [data-mask-img].is-in { clip-path: inset(0 0 0 0); }
-.js [data-mask-img].is-in img { transform: none; }
+.js [data-rise].is-in { opacity: 1; transform: none; }
+.js [data-rise].is-in img { transform: none; }
 
 /* c) Handwriting: each line is "written" left to right, one after another.
       Figma note: "Add text reveal for the handwritten font". */
 .js [data-write] .line__inner {
 	clip-path: inset(-20% 100% -20% 0);
-	transition: clip-path 1.1s var(--ease-inout);
-	transition-delay: calc(var(--delay, 0s) + var(--i, 0) * 0.75s);
+	transition: clip-path 1.6s var(--ease-inout);
+	transition-delay: calc(var(--delay, 0s) + var(--i, 0) * 1.1s);
 }
 .js [data-write].is-in .line__inner { clip-path: inset(-20% -5% -20% 0); }
 
 /* d) Words light up as the block scrolls through the screen.
       Figma note: "Add text reveal effect by words". */
-.js [data-words] .word { color: var(--color-dim); transition: color 0.35s linear; }
+.js [data-words] .word { color: var(--color-dim); transition: color 0.6s linear; }
 .js [data-words] .word.is-lit { color: var(--color-fg); }
 
 @media (prefers-reduced-motion: reduce) {
 	.js [data-mask] .line__inner,
-	.js [data-mask-img], .js [data-mask-img] img,
+	.js [data-rise], .js [data-rise] img,
 	.js [data-write] .line__inner {
-		transform: none; clip-path: none; transition: none;
+		opacity: 1; transform: none; clip-path: none; transition: none;
 	}
 	.js [data-words] .word { color: inherit; }
 }

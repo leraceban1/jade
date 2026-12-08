@@ -1,5 +1,5 @@
 ---
-// A photo in a fixed frame. `mask` opens it with the image mask-in effect.
+// A photo in a fixed frame. `rise` slides it in when it enters the screen.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -10,17 +10,17 @@ interface Props {
   style?: string;
   sizes?: string;
   eager?: boolean;
-  mask?: boolean;
+  rise?: boolean;
   position?: string; // object-position, for art-directed crops
 }
 const {
   src, alt = '', class: className, style, sizes = '(min-width: 1024px) 20vw, 50vw',
-  eager = false, mask = true, position,
+  eager = false, rise = true, position,
 } = Astro.props;
 const widths = [400, 800, 1200, 1600, 2000].filter((w) => w <= src.width);
 if (!widths.length) widths.push(src.width);
 ---
-<figure class:list={['media', className]} style={style} {...(mask ? { 'data-mask-img': '' } : {})}>
+<figure class:list={['media', className]} style={style} {...(rise ? { 'data-rise': '' } : {})}>
   <Image
     src={src}
     alt={alt}

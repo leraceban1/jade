@@ -24,11 +24,11 @@ A private review copy lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY
 
 - `src/pages/index.astro` – the page: Hero, Intro, Portfolio, About
 - `src/components/home/` – one file per Figma section, plus `Marquee.astro`
-- `src/components/Media.astro` – photo frame (optimised responsive image, image mask-in)
+- `src/components/Media.astro` – photo frame (optimised responsive image, slide-in)
 - `src/components/Lines.astro` – text with fixed line breaks, one mask per line
 - `src/data/site.ts` – name and tagline (rename the studio here)
 - `src/styles/global.css` – scaling, tokens, type, placement system, motion
-- `src/scripts/motion.js` – reveals, word-by-word scroll reveal, marquee pause
+- `src/scripts/motion.js` – smooth scrolling, slide-in reveals, word-by-word scroll reveal, marquee pause
 - `src/assets/images/` – photos exported from Figma (optimised at build time)
 - `public/fonts/` – self-hosted fonts
 
@@ -45,13 +45,15 @@ A private review copy lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY
 
 | Note in Figma | Where | Built as |
 |---|---|---|
-| Add mask in effect to the text elements and to the imagery across all sections | Whole page | Text: every line slides up from behind its own mask, staggered (`[data-mask]`). Images: the frame opens from the bottom while the photo settles from a 1.25× zoom (`[data-mask-img]`). Plays once, when each element enters the screen. |
-| This is a moving in loop bar – add its animation | Hero, name bar | Endless right-to-left marquee: JADE · photo · SMITH · photo, with the three photos in rotation. 48s per cycle; pauses while off screen. |
-| Text element masking effect | Intro headline and closing text | The line mask above. |
-| Images mask in effect | Intro photos | The image mask above. |
+| Add mask in effect to the text elements and to the imagery across all sections | Whole page | Since the second round, styled after the reference site glina-studio.tryforma.com. Type: every line rises from behind its own mask with a 3° tilt that straightens as it lands (1.8s, 0.14s between lines). Images and blocks (photos, name bar, category columns, about card): rise 110px while fading in, photos settling from a 1.15× zoom (1.4s, neighbours 0.1s apart). Soft expo ease-out throughout; each plays once as it enters the screen. |
+| This is a moving in loop bar – add its animation | Hero, name bar | Endless right-to-left marquee: JADE · photo · SMITH · photo, with the three photos in rotation. 48s per cycle; pauses while off screen. Slides in like the other blocks. |
+| Text element masking effect | Intro headline and closing text | The type slide-in above. |
+| Images mask in effect | Intro photos | The image slide-in above. |
 | Add text reveal effect by words | Portfolio statement | Words go from 20% to full black one by one, tied to scroll position (matches the half-lit state in the design). |
 | Add zoom in on hover (see OTHER frame) | Portfolio categories | On hover the column widens, the photo grows from 189×276 to 287×419, the label moves to the top and "Discover" fades in (values from the hover frame). The first column grows right, the last grows left. Desktop with a mouse only. |
-| Add text reveal for the handwritten font | About card | Each handwritten line is written in left to right, one after another. |
+| Add text reveal for the handwritten font | About card | Each handwritten line is written in left to right, one after another (1.6s per line, 1.1s apart). |
+
+Smooth scrolling uses [Lenis](https://github.com/darkroomengineering/lenis), as on the reference site. Timings live in one place: the `--t-*` variables at the top of section 6 in `global.css`.
 
 All motion is turned off for visitors who ask for reduced motion, and all content stays visible without JavaScript.
 

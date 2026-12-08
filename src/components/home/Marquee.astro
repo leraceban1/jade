@@ -20,16 +20,12 @@ const seq = [0, 1, 2, 0, 1, 2].flatMap((p, i) => [
   { photo: photos[p] },
 ]);
 ---
-<div class:list={['marquee', className]} style={style} data-marquee data-mask aria-label={site.name} role="img">
-  <div class="line">
-    <div class="line__inner">
-      <div class="marquee__track" aria-hidden="true">
+<div class:list={['marquee', className]} style={style} data-marquee data-rise aria-label={site.name} role="img">
+  <div class="marquee__track" aria-hidden="true">
         {[0, 1].map(() => seq.map((item) => item.word
           ? <span class="marquee__word">{item.word}</span>
-          : <Media src={item.photo!.src} alt="" mask={false} class="marquee__photo" sizes="(min-width: 1024px) 12vw, 22vw" />
+          : <Media src={item.photo!.src} alt="" rise={false} class="marquee__photo" sizes="(min-width: 1024px) 12vw, 22vw" />
         ))}
-      </div>
-    </div>
   </div>
 </div>
 

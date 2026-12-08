@@ -5,6 +5,9 @@
 //  - marquee pauses while off screen ([data-marquee])
 // CSS for each effect lives in global.css, section 6.
 
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Line splitting -------------------------------------------------------
@@ -48,8 +51,24 @@ window.addEventListener('resize', () => {
   }, 150);
 });
 
+// ---- Smooth scrolling (Lenis, as on the reference site) -------------------
+if (!reduced) {
+  const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
+
+// ---- Neighbours slide in one after another -------------------------------
+// Elements with data-rise that share a parent get --i = 0, 1, 2… so they
+// arrive in sequence. An explicit --delay in the markup wins.
+const riseEls = [...document.querySelectorAll('[data-rise]')];
+riseEls.forEach((el) => {
+  const sibs = riseEls.filter((s) => s.parentElement === el.parentElement);
+  el.style.setProperty('--i', sibs.indexOf(el));
+});
+
 // ---- Reveal on entering the screen ---------------------------------------
-const revealEls = document.querySelectorAll('[data-mask], [data-mask-img], [data-write]');
+const revealEls = document.querySelectorAll('[data-mask], [data-rise], [data-write]');
 if (reduced || !('IntersectionObserver' in window)) {
   revealEls.forEach((el) => el.classList.add('is-in'));
 } else {

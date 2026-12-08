@@ -8,7 +8,7 @@ import detail from '../../assets/images/about-detail.jpg';
 ---
 <section id="about" class="about">
   <div class="about__panel">
-    <article class="card">
+    <article class="card" data-rise>
       <div class="card__top label">
         <span aria-hidden="true">/</span>
         <Lines as="h2" class="card__kicker center"
@@ -17,8 +17,8 @@ import detail from '../../assets/images/about-detail.jpg';
       </div>
 
       <div class="card__middle">
-        <figure class="card__detail" data-mask-img style="--delay: 0.3s" aria-hidden="true">
-          <Media src={detail} mask={false} class="card__detail-img" sizes="160px" />
+        <figure class="card__detail" data-rise style="--delay: 0.5s" aria-hidden="true">
+          <Media src={detail} rise={false} class="card__detail-img" sizes="160px" />
         </figure>
         <Lines as="p" write class="card__script center" delay={0.4}
           lines={['hi, i am', 'Jade Smith,', 'the heart behind', 'the imagery']} />
@@ -61,9 +61,8 @@ import detail from '../../assets/images/about-detail.jpg';
   /* small photo behind the handwriting: a landscape frame turned upright,
      washed with cream at 58% (Figma "Rectangle 20") */
   .card__detail {
-    position: absolute; left: 50%; top: 50%;
+    position: absolute; inset: 0; margin: auto;
     width: 11.1rem; height: 15.3rem;
-    transform: translate(-50%, -50%);
     overflow: hidden;
   }
   .card__detail :global(.card__detail-img) {
