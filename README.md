@@ -14,6 +14,8 @@ npm run build    # static site in dist/
 
 ## Deploy (Vercel)
 
+Source: https://github.com/leraceban1/jade (branch `main`).
+
 Import this repo in Vercel and choose the **Astro** framework preset. The defaults are correct: build command `astro build`, output directory `dist`.
 
 ## Preview (claude.ai artifact)
