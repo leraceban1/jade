@@ -1,0 +1,94 @@
+---
+// Figma: "About Section" (29:529). Note: "Add text reveal for the
+// handwritten font" – each handwritten line is written in, left to right.
+import Media from '../Media.astro';
+import Lines from '../Lines.astro';
+import veil from '../../assets/images/about-veil.jpg';
+import detail from '../../assets/images/about-detail.jpg';
+---
+<section id="about" class="about">
+  <div class="about__panel">
+    <article class="card">
+      <div class="card__top label">
+        <span aria-hidden="true">/</span>
+        <Lines as="h2" class="card__kicker center"
+          lines={['A little less about perfection,', 'a little more about feeling.']} />
+        <span aria-hidden="true">/</span>
+      </div>
+
+      <div class="card__middle">
+        <figure class="card__detail" data-mask-img style="--delay: 0.3s" aria-hidden="true">
+          <Media src={detail} mask={false} class="card__detail-img" sizes="160px" />
+        </figure>
+        <Lines as="p" write class="card__script center" delay={0.4}
+          lines={['hi, i am', 'Jade Smith,', 'the heart behind', 'the imagery']} />
+      </div>
+
+      <p class="card__body center" data-mask data-split>My approach to photography is rooted in observing these details and preserving them with honesty, sensitivity and an appreciation for the understated.</p>
+
+      <div class="card__links label">
+        <a href="#" data-mask><span class="line"><span class="line__inner">/ Connect</span></span></a>
+        <a href="#" data-mask><span class="line"><span class="line__inner">/ Read about</span></span></a>
+      </div>
+    </article>
+  </div>
+  <Media src={veil} alt="Bride lifting her veil outdoors, black and white" class="about__photo"
+    sizes="(min-width: 1024px) 50vw, 100vw" />
+</section>
+
+<style>
+  .about { display: grid; }
+  .about__panel { background: #000; padding: 6rem 1.6rem; display: grid; place-items: center; }
+  .about :global(.about__photo) { height: 52rem; }
+
+  .card {
+    background: #fff;
+    width: 100%;
+    min-height: 50rem;
+    padding: 2.4rem;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    row-gap: 2rem;
+  }
+  .card__top { display: flex; justify-content: space-between; align-items: start; font-size: var(--fs-card); line-height: 1; }
+  .card__kicker { font-size: inherit; font-weight: 500; }
+  .card__links { display: flex; justify-content: space-between; font-size: var(--fs-card); line-height: 1; }
+  .card__links a { transition: opacity 0.3s; }
+  @media (hover: hover) { .card__links a:hover { opacity: 0.45; } }
+  .card__body { font-size: var(--fs-card-body); line-height: 1.3; max-width: 28.5rem; justify-self: center; }
+
+  .card__middle { position: relative; display: grid; place-items: center; }
+  /* small photo behind the handwriting: a landscape frame turned upright,
+     washed with cream at 58% (Figma "Rectangle 20") */
+  .card__detail {
+    position: absolute; left: 50%; top: 50%;
+    width: 11.1rem; height: 15.3rem;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+  }
+  .card__detail :global(.card__detail-img) {
+    position: absolute; left: 50%; top: 50%;
+    width: 15.3rem; height: 11.1rem;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  .card__detail::after { content: ''; position: absolute; inset: 0; background: rgba(254, 251, 244, 0.58); }
+  .card__script {
+    position: relative;
+    font-family: var(--font-script);
+    font-size: min(4.4rem, 44px);
+    line-height: 1;
+    text-transform: none;
+  }
+
+  @media (min-width: 64em) {
+    .about { grid-template-columns: 1fr 1fr; height: 101.6rem; }
+    .about__panel { padding: 0; display: block; position: relative; }
+    .about :global(.about__photo) { height: 100%; }
+    .card {
+      position: absolute; left: 13.2rem; top: 18.9rem;
+      width: 45.5rem; height: 63.8rem; min-height: 0;
+      padding: 3rem 3rem 3rem 3.1rem;
+    }
+    .card__script { font-size: var(--fs-script); }
+  }
+</style>

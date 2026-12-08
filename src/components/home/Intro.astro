@@ -1,0 +1,38 @@
+---
+// Figma: "Intro Section" (29:562). Notes: "Text element masking effect"
+// (headline and closing text) and "Images mask in effect" (the three photos).
+import Media from '../Media.astro';
+import Lines from '../Lines.astro';
+import arch from '../../assets/images/intro-bride-arch.jpg';
+import chair from '../../assets/images/intro-chair.jpg';
+import wall from '../../assets/images/intro-couple-wall.jpg';
+---
+<section class="intro stage" style="--h-stage: 156.8rem; --mh-stage: 100rem;">
+  <Lines as="h2" class="lead center place place--full intro__title"
+    lines={['The intention is never to make', 'your story look like something else']}
+    style="--y: 9rem; --my: 4rem" />
+  <Lines class="mono center place place--full" delay={0.15}
+    lines={['But to reveal the beauty that', 'already exists within it.']}
+    style="--y: 15.6rem; --my: 10.4rem" />
+
+  <Media src={arch} alt="Bride walking through a stone archway, veil caught by the wind"
+    class="place" sizes="(min-width: 1024px) 46vw, 72vw"
+    style="--x: 6rem; --y: 31rem; --w: 66rem; --h: 93.3rem; --mx: 1.6rem; --my: 17rem; --mw: 26rem; --mh: 36.8rem" />
+  <Media src={chair} alt="An empty chair in a sunlit corner"
+    class="place"
+    style="--x: 107.3rem; --y: 31rem; --w: 18.9rem; --h: 27.6rem; --mx: 28.6rem; --my: 44rem; --mw: 8.8rem; --mh: 12.9rem; --delay: 0.2s" />
+  <Media src={wall} alt="A couple about to kiss in front of a pale wall"
+    class="place"
+    style="--x: 89.8rem; --y: 83.3rem; --w: 18.9rem; --h: 27.6rem; --mx: 18rem; --my: 60rem; --mw: 12rem; --mh: 17.5rem" />
+
+  <div class="intro__text place" style="--x: 89.8rem; --y: 140.5rem; --w: 43.4rem; --mx: 1.6rem; --my: 84rem; --mw: 35.8rem">
+    <h3 class="label" data-mask data-split>I’ve always been drawn to the quieter details of life.</h3>
+    <p class="intro__body" data-mask data-split style="--delay: 0.15s">Photography became a way for me to hold on to these things. A way of understanding people, places and the emotions that connect them.</p>
+  </div>
+</section>
+
+<style>
+  .intro__title { line-height: 1.2; }
+  .intro__text .label { white-space: normal; }
+  .intro__body { margin-top: 2rem; font-size: var(--fs-body); line-height: 1.2; }
+</style>

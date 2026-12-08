@@ -1,0 +1,62 @@
+---
+// Figma: "moving bar in loop" – note: "This is a moving in loop bar – add its
+// animation". The name and three photos scroll right-to-left forever. The
+// sequence (6 words + 6 photos) is rendered twice so the loop is seamless.
+import Media from '../Media.astro';
+import { site } from '../../data/site';
+import veilFace from '../../assets/images/marquee-veil-face.jpg';
+import bride from '../../assets/images/marquee-bride.jpg';
+import garden from '../../assets/images/marquee-garden.jpg';
+
+interface Props { class?: string; style?: string }
+const { class: className, style } = Astro.props;
+const photos = [
+  { src: veilFace, alt: 'Close-up of a face behind a sheer veil' },
+  { src: bride, alt: 'Bride lifting her veil in a dark room' },
+  { src: garden, alt: 'Garden seen through an archway' },
+];
+const seq = [0, 1, 2, 0, 1, 2].flatMap((p, i) => [
+  { word: i % 2 === 0 ? site.first : site.last },
+  { photo: photos[p] },
+]);
+---
+<div class:list={['marquee', className]} style={style} data-marquee data-mask aria-label={site.name} role="img">
+  <div class="line">
+    <div class="line__inner">
+      <div class="marquee__track" aria-hidden="true">
+        {[0, 1].map(() => seq.map((item) => item.word
+          ? <span class="marquee__word">{item.word}</span>
+          : <Media src={item.photo!.src} alt="" mask={false} class="marquee__photo" sizes="(min-width: 1024px) 12vw, 22vw" />
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee { --gap: 5rem; --size: 10rem; }
+  @media (min-width: 64em) { .marquee { --gap: 10rem; --size: var(--fs-marquee); } }
+  .marquee__track {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    width: max-content;
+    padding-left: var(--gap);
+    animation: marquee 48s linear infinite;
+  }
+  .marquee.is-paused .marquee__track { animation-play-state: paused; }
+  .marquee__word {
+    font-family: var(--font-display);
+    font-size: var(--size);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .marquee__track :global(.marquee__photo) { width: 8rem; height: 10rem; flex: none; }
+  @media (min-width: 64em) {
+    .marquee__track :global(.marquee__photo) { width: 16rem; height: 19.9rem; }
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
+</style>

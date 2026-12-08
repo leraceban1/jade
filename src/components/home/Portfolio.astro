@@ -1,0 +1,105 @@
+---
+// Figma: "Portfolio Section" (29:570) and its hover state
+// "Portfolio Section – HOVER ZOOM IN EFFECT" (29:859).
+// Notes: "Add text reveal effect by words" (the statement) and
+// "Add zoom in on hover (see OTHER frame)" (the three categories).
+//
+// Hover (desktop, mouse only): the column widens, the photo grows from
+// 189×276 to 287×419, the label moves to the top and "Discover" appears.
+// The first column grows to the right, the middle one both ways, the last
+// one to the left, so nothing leaves the page.
+import Media from '../Media.astro';
+import weddings from '../../assets/images/hero-couple.jpg';
+import couples from '../../assets/images/portfolio-couples.jpg';
+import editorials from '../../assets/images/portfolio-editorials.jpg';
+
+const items = [
+  { n: 1, name: 'Weddings', src: weddings, alt: 'Bride and groom embracing', pos: 'center',
+    style: '--x: 6rem; --w: 20.4rem; --hx: 6rem; --hw: 30.7rem' },
+  { n: 2, name: 'Couples', src: couples, alt: 'A couple kissing on a city terrace', pos: '60% center',
+    style: '--x: 61.8rem; --w: 20.4rem; --hx: 56.7rem; --hw: 30.7rem' },
+  { n: 3, name: 'Editorials', src: editorials, alt: 'Two faces close together, editorial portrait', pos: 'center',
+    style: '--x: 117.1rem; --w: 20.9rem; --hx: 107.1rem; --hw: 30.9rem' },
+];
+---
+<section id="portfolio" class="portfolio stage" style="--h-stage: 97.7rem;">
+  <p class="portfolio__statement display" data-words>
+    A space for stories, reflections and the things that inspire my way of seeing. From intimate celebrations to distant places, and all the little discoveries in between.
+  </p>
+
+  <ul class="portfolio__list">
+    {items.map((it) => (
+      <li class="cat" style={it.style}>
+        <a href="#" class="cat__link">
+          <span class="cat__head label" data-mask>
+            <span class="line"><span class="line__inner">{it.n} / {it.name}</span></span>
+          </span>
+          <span class="cat__more label" aria-hidden="true">Discover</span>
+          <Media src={it.src} alt={it.alt} class="cat__photo" position={it.pos}
+            sizes="(min-width: 1024px) 22vw, 60vw" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .portfolio { padding: 4rem var(--edge) 6rem; }
+  .portfolio__statement {
+    font-size: min(3rem, 30px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+  }
+
+  /* Mobile: stacked, staggered left / centre / right like the desktop row */
+  .portfolio__list { margin-top: 5rem; display: grid; gap: 4rem; }
+  .cat { border-top: 1px solid var(--color-line); padding-top: 1.2rem; }
+  .cat__link { display: grid; grid-template-columns: 1fr auto; row-gap: 1.2rem; }
+  .cat__more { justify-self: end; }
+  .cat :global(.cat__photo) { grid-column: 1 / -1; width: 22rem; height: 32.1rem; }
+  .cat:nth-child(2) :global(.cat__photo) { justify-self: center; }
+  .cat:nth-child(3) :global(.cat__photo) { justify-self: end; }
+
+  @media (min-width: 64em) {
+    .portfolio { padding: 0; }
+    .portfolio__statement {
+      position: absolute; left: 6rem; top: 9rem; width: 132rem;
+      font-size: var(--fs-display); line-height: 1;
+    }
+    .portfolio__list { margin: 0; display: block; }
+    .portfolio__list::after { /* the closing line on the right (Figma "Line 4") */
+      content: ''; position: absolute; left: 138rem; top: 42.4rem; height: 46.3rem;
+      border-left: 1px solid var(--color-line);
+    }
+    .cat {
+      position: absolute; top: 42.4rem; height: 46.3rem;
+      left: var(--x); width: var(--w);
+      border: 0; border-right: 1px solid var(--color-line); padding: 0;
+      transition: left 0.9s var(--ease-out), width 0.9s var(--ease-out);
+    }
+    .cat:last-child { border-right: 0; }
+    .cat__link { display: block; position: relative; height: 100%; }
+    .cat__head, .cat__more {
+      position: absolute; top: 15.3rem;
+      transition: top 0.9s var(--ease-out), opacity 0.5s;
+    }
+    .cat__head { left: 0; }
+    .cat__more { right: 2rem; top: 0; opacity: 0; }
+    .cat :global(.cat__photo) {
+      position: absolute; left: 0; bottom: 0;
+      width: 18.9rem; height: 27.6rem;
+      transition: width 0.9s var(--ease-out), height 0.9s var(--ease-out);
+    }
+    .cat:nth-child(n) :global(.cat__photo) { justify-self: auto; }
+  }
+  @media (min-width: 64em) and (hover: hover) {
+    .cat:hover, .cat:focus-within { left: var(--hx); width: var(--hw); z-index: 1; }
+    .cat:hover .cat__head, .cat:focus-within .cat__head { top: 0; }
+    .cat:hover .cat__more, .cat:focus-within .cat__more { opacity: 1; transition-delay: 0.2s; }
+    .cat:hover :global(.cat__photo), .cat:focus-within :global(.cat__photo) { width: 28.7rem; height: 41.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cat, .cat__head, .cat__more, .cat :global(.cat__photo) { transition: none; }
+  }
+</style>

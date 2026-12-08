@@ -1,0 +1,18 @@
+---
+// Text whose line breaks are set in the design. Each line gets its own mask
+// for the mask-in effect (or the writing effect with `write`).
+interface Props {
+  lines: string[];
+  as?: string;
+  class?: string;
+  style?: string;
+  write?: boolean;
+  delay?: number; // seconds
+}
+const { lines, as: Tag = 'p', class: className, style, write = false, delay } = Astro.props;
+const attrs = write ? { 'data-write': '' } : { 'data-mask': '' };
+const fullStyle = [style, delay ? `--delay: ${delay}s` : ''].filter(Boolean).join(';');
+---
+<Tag class={className} style={fullStyle || undefined} {...attrs}>
+  {lines.map((l) => <span class="line"><span class="line__inner">{l}</span></span>)}
+</Tag>
