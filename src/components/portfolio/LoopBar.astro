@@ -1,0 +1,60 @@
+---
+// A giant running line in Sinistre, looping right-to-left forever, in the
+// style of the shared Marquee (JADE·SMITH). Used on the portfolio page
+// ("JADE SMITH BY JADE SMITH…") and the contact page ("GET [photo] IN TOUCH").
+// Figma note on both: "This is a moving in loop bar – add its animation".
+// `items` is one run of the sequence (words and photos); it is repeated
+// `repeat` times per half and the half is rendered twice, so translating the
+// track by -50% loops seamlessly.
+import Media from '../Media.astro';
+import type { ImageMetadata } from 'astro';
+
+type Item = { word: string } | { photo: { src: ImageMetadata; alt?: string } };
+interface Props {
+  items: Item[];
+  label: string;     // what a screen reader hears (the track itself is hidden)
+  repeat?: number;   // runs per half: make one half wider than the widest screen
+  duration?: number; // seconds for one half to pass
+  class?: string;
+  style?: string;
+}
+const { items, label, repeat = 1, duration = 48, class: className, style } = Astro.props;
+const half = Array.from({ length: repeat }, () => items).flat();
+---
+<div class:list={['loop', className]} style={[`--loop-t: ${duration}s`, style].filter(Boolean).join(';')}
+  data-marquee data-rise role="img" aria-label={label}>
+  <div class="loop__track" aria-hidden="true">
+    {[0, 1].map(() => half.map((item) => 'word' in item
+      ? <span class="loop__word">{item.word}</span>
+      : <Media src={item.photo.src} alt="" rise={false} class="loop__photo" sizes="(min-width: 1024px) 12vw, 22vw" />
+    ))}
+  </div>
+</div>
+
+<style>
+  .loop { --gap: 5rem; --size: 10rem; overflow: hidden; }
+  @media (min-width: 64em) { .loop { --gap: 10rem; --size: var(--fs-marquee); } }
+  .loop__track {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    width: max-content;
+    padding-left: var(--gap);
+    animation: loop var(--loop-t) linear infinite;
+  }
+  .loop.is-paused .loop__track { animation-play-state: paused; }
+  .loop__word {
+    font-family: var(--font-display);
+    font-size: var(--size);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .loop__track :global(.loop__photo) { width: 8rem; height: 10rem; flex: none; }
+  @media (min-width: 64em) {
+    .loop__track :global(.loop__photo) { width: 16rem; height: 19.9rem; }
+  }
+  @keyframes loop { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .loop__track { animation: none; } }
+</style>

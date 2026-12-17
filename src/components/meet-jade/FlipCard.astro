@@ -1,0 +1,93 @@
+---
+// Figma: "Flip Card - 2" (95:10247, black, the face shown on the page) and
+// "Flip Card - 1" (95:10243, beige, the back). Note: "Flipping card effect".
+// It turns over in 3D on hover (mouse), on tap (touch) and with Enter/Space
+// (keyboard), and turns once by itself – over and back – the first time it
+// comes into view, so visitors on any device discover the second side.
+import Media from '../Media.astro';
+import blur from '../../assets/images/portfolio/blurred-portrait.jpg';
+import veil from '../../assets/images/journal/veil-smile.jpg';
+
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<div class:list={['flip', className]} data-flip data-rise role="button" tabindex="0"
+  aria-pressed="false" aria-label="About Jade – flip the card to read more">
+  <div class="flip__inner">
+    <div class="flip__face flip__face--front">
+      <Media src={blur} alt="Blurred portrait of a woman behind glass" rise={false} class="flip__photo" sizes="(min-width: 1024px) 9vw, 33vw" eager />
+      <p class="flip__text mono">An observer of beautiful things, a collector of fleeting moments, and someone who believes the most meaningful stories are often found in the smallest details.</p>
+    </div>
+    <div class="flip__face flip__face--back">
+      <Media src={veil} alt="Bride smiling under her veil" rise={false} class="flip__photo" sizes="(min-width: 1024px) 9vw, 33vw" />
+      <p class="flip__text mono">I’ve always found myself noticing the things that others might overlook. The way afternoon light settles into a room, the familiarity of a gesture, the quiet beauty of people being entirely themselves.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .flip {
+    width: 31.6rem; height: 47.2rem;
+    perspective: 160rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flip:focus-visible { outline-offset: 0.6rem; }
+  .flip__inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1.3s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .flip__face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip__face--front { background: #000; color: #fff; }
+  .flip__face--back { background: #c9c0a5; color: #000; transform: rotateY(180deg); }
+  .flip :global(.flip__photo) { position: absolute; left: 9.4rem; top: 5.1rem; width: 12.7rem; height: 18.5rem; }
+  .flip__text {
+    position: absolute; left: 6.1rem; top: 28.8rem; width: 19.5rem;
+    font-size: var(--fs-mono); line-height: 1.3; text-align: center;
+  }
+
+  .flip.is-flipped .flip__inner { transform: rotateY(180deg); }
+  @media (hover: hover) and (pointer: fine) {
+    .flip:hover .flip__inner { transform: rotateY(180deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flip__inner { transition-duration: 0.01s; }
+  }
+</style>
+
+<script>
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-flip]').forEach((card) => {
+    const set = (on: boolean) => {
+      card.classList.toggle('is-flipped', on);
+      card.setAttribute('aria-pressed', String(on));
+    };
+    let touched = false;
+    // touch: tap turns it over (mouse users get the hover)
+    card.addEventListener('click', () => { if (!canHover) { touched = true; set(!card.classList.contains('is-flipped')); } });
+    card.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      touched = true;
+      set(!card.classList.contains('is-flipped'));
+    });
+    // turn over once by itself (and back) when it first comes into view
+    if (reduced || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => {
+        if (touched || card.matches(':hover')) return;
+        set(true);
+        setTimeout(() => { if (!touched) set(false); }, 2400);
+      }, 1500);
+    }, { threshold: 0.6 });
+    io.observe(card);
+  });
+</script>

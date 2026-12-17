@@ -1,0 +1,131 @@
+---
+// Figma: "FAQ Section - Accordion" (95:12041). Photo on the left, black
+// panel on the right with a numbered accordion and the big "FAQ".
+// Accordion: each question is a button (aria-expanded / aria-controls);
+// the answer opens with a smooth height animation (grid rows 0fr -> 1fr)
+// and the chevron turns. One answer open at a time; 05 is open at first,
+// as in Figma.
+import Media from '../Media.astro';
+import photo from '../../assets/images/journal/veil-eyes.jpg';
+
+// Only answer 05 is written in Figma; the others are template copy.
+const faqs = [
+  { q: 'How far in advance should we book?',
+    a: 'Most couples reach out nine to eighteen months before their date. If your celebration is sooner, get in touch anyway: there is often room for something wonderful.' },
+  { q: 'Do you travel for weddings and elopements?',
+    a: 'Yes, always happily. I’m based in Los Angeles and available worldwide; travel details are tailored to each celebration and shared openly from the start.' },
+  { q: 'How many photographs will we receive?',
+    a: 'It depends on the length and rhythm of your day. A full wedding day usually becomes a collection of several hundred carefully edited photographs.' },
+  { q: 'Do you help with the wedding timeline?',
+    a: 'Of course. Together we’ll shape a timeline that leaves room for light, for the people you love and for the quiet moments in between.' },
+  { q: 'How long does it take to receive our gallery?',
+    a: 'Your photographs deserve time and attention. Galleries are typically delivered within 6–8 weeks, carefully edited and presented in a private online gallery where you can revisit, download and share your memories.' },
+  { q: 'How do we officially reserve our date?',
+    a: 'Your date is reserved once the agreement is signed and the retainer is received. Until then, dates stay open to other inquiries.' },
+];
+const openIndex = 4;
+---
+<section class="faq" aria-labelledby="faq-title">
+  <Media src={photo} alt="Close-up of a bride’s eye through a sheer veil, black and white"
+    class="faq__photo" sizes="(min-width: 1024px) 35vw, 100vw" />
+
+  <div class="faq__panel">
+    <div class="faq__list" data-accordion data-rise>
+      {faqs.map((f, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        const open = i === openIndex;
+        return (
+          <div class:list={['faq__item', { 'is-open': open }]}>
+            <h3>
+              <button type="button" class="faq__q" id={`faq-q${n}`} aria-controls={`faq-a${n}`} aria-expanded={open ? 'true' : 'false'}>
+                <span>{n}. {f.q}</span>
+                <svg class="faq__chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1" /></svg>
+              </button>
+            </h3>
+            <div class="faq__a" id={`faq-a${n}`} role="region" aria-labelledby={`faq-q${n}`}>
+              <div class="faq__a-inner"><p>{f.a}</p></div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <h2 id="faq-title" class="faq__title" data-mask aria-label="Frequently asked questions">
+      <span class="line"><span class="line__inner">FAQ</span></span>
+    </h2>
+  </div>
+</section>
+
+<style>
+  .faq { position: relative; }
+  .faq :global(.faq__photo) { width: 100%; height: 48rem; }
+  .faq__panel {
+    position: relative;
+    background: #000; color: #fff;
+    padding: 5rem var(--edge) 4rem;
+  }
+  .faq__item { margin-bottom: 3rem; }
+  .faq__item h3 { font: inherit; margin: 0; }
+  .faq__q {
+    width: 100%;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem;
+    text-align: left;
+    min-height: 3rem; padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: 500; font-size: var(--fs-mono); line-height: 1.2; text-transform: uppercase;
+    transition: border-color 0.6s;
+  }
+  .faq__q > span { padding-top: 0.1rem; }
+  .faq__chev { flex: none; width: 1.8rem; height: 1.8rem; transition: transform 0.7s var(--ease-inout); }
+  .is-open .faq__q { border-bottom-color: #fff; }
+  .is-open .faq__chev { transform: rotate(180deg); }
+
+  .faq__a {
+    display: grid; grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.8s var(--ease-inout), visibility 0s linear 0.8s;
+  }
+  .is-open .faq__a { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  .faq__a-inner { overflow: hidden; min-height: 0; }
+  .faq__a p {
+    padding: 2rem 0 1rem;
+    font-size: var(--fs-body); line-height: 1.3;
+    opacity: 0; transform: translateY(1rem);
+    transition: opacity 0.5s, transform 0.8s var(--ease-expo);
+  }
+  .is-open .faq__a p { opacity: 1; transform: none; transition-delay: 0.2s; }
+
+  .faq__title {
+    margin-top: 4rem;
+    font-family: var(--font-display); font-weight: 400;
+    font-size: min(12rem, 120px); line-height: 1; letter-spacing: 0.01em;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+  }
+
+  @media (min-width: 64em) {
+    .faq { height: 89.3rem; }
+    .faq :global(.faq__photo) { position: absolute; left: 6rem; top: 0; width: 50.3rem; height: 89.3rem; }
+    .faq__panel { position: absolute; left: 56.3rem; top: 0; width: 81.7rem; height: 100%; padding: 0; }
+    .faq__list { position: absolute; left: 16.7rem; top: 11.2rem; width: 48.3rem; }
+    .faq__title { position: absolute; left: 17.7rem; top: 61.1rem; margin: 0; font-size: var(--fs-marquee); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq__a, .faq__a p, .faq__chev, .faq__q { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((acc) => {
+    const items = [...acc.querySelectorAll<HTMLElement>('.faq__item')];
+    const set = (item: HTMLElement, open: boolean) => {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.faq__q')?.setAttribute('aria-expanded', String(open));
+    };
+    items.forEach((item) => {
+      item.querySelector('.faq__q')?.addEventListener('click', () => {
+        const open = !item.classList.contains('is-open');
+        items.forEach((other) => set(other, other === item ? open : false));
+      });
+    });
+  });
+</script>

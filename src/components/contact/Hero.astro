@@ -1,0 +1,32 @@
+---
+// Figma: "Contact Hero Section" (95:12319). The "GET [photo] IN TOUCH"
+// running line – note: "This is a moving in loop bar – add its animation" –
+// and the two-line intro under it.
+import LoopBar from '../portfolio/LoopBar.astro';
+import Lines from '../Lines.astro';
+import veil from '../../assets/images/portfolio/veil-close.jpg';
+import walk from '../../assets/images/strip-couple-walk.jpg';
+import drapes from '../../assets/images/contact/couple-drapes.jpg';
+
+const photos = [veil, walk, drapes].map((src) => ({ photo: { src } }));
+// GET · photo · IN TOUCH · photo … two words against three photos, so the
+// run is six pairs long before it repeats.
+const items = [0, 1, 2, 3, 4, 5].flatMap((i) => [
+  { word: i % 2 === 0 ? 'Get' : 'In touch' },
+  photos[i % 3],
+]);
+---
+<section class="chero stage" style="--h-stage: 57.4rem; --mh-stage: 34rem;">
+  <LoopBar class="place place--full" label="Get in touch" items={items} duration={56}
+    style="--y: 14.2rem; --my: 10rem" />
+  <Lines as="h1" class="lead center place place--full chero__title"
+    lines={['I’d love to hear your story.']}
+    style="--y: 44.2rem; --my: 24rem" />
+  <Lines class="mono center place place--full chero__text" delay={0.15}
+    lines={['Tell me a little about yourselves, your', 'plans and what brings you here.']}
+    style="--y: 48.8rem; --my: 27.6rem" />
+</section>
+
+<style>
+  .chero__title, .chero__text { line-height: 1.3; }
+</style>

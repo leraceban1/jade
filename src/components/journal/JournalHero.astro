@@ -1,0 +1,94 @@
+---
+// Figma: "Journal Hero Section" (95:12462). Notes: "Journal Hero Section –
+// stays sticky when scroll triggered so the categories are always visible"
+// and "listing scrolls under hero section".
+//
+// The hero is position: sticky (on the page background, above the listing),
+// so the post cards slide up underneath it. If the whole hero would take more
+// than 45% of the screen, it sticks higher up (negative top) so only its
+// lower part stays — never less than the category list. The category buttons
+// filter the listing (script in JournalListing.astro).
+import Lines from '../Lines.astro';
+import { categories } from '../../data/journal';
+---
+<header class="jhero" data-journal-hero>
+  <Lines as="h1" class="lead center" lines={['Collected Stories']} />
+  <Lines class="jhero__intro mono center" delay={0.15}
+    lines={['Little chapters gathered along the way,', 'each with something beautiful to tell.']} />
+  <Lines class="jhero__by" write delay={0.4} lines={['by Jade Smith']} />
+
+  <nav class="jhero__cats" data-hero-band aria-label="Journal categories">
+    <ul data-mask>
+      {categories.map((c, i) => (
+        <li class="line"><span class="line__inner">
+          <button type="button" data-filter={c.id}
+            aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>
+        </span></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .jhero {
+    position: sticky;
+    top: 0; /* refined by the script below */
+    z-index: 5;
+    background: var(--color-bg);
+    padding: 3.2rem var(--edge) 3.2rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .jhero h1 { line-height: 1.3; }
+  .jhero__intro { margin-top: 1.6rem; line-height: 1.3; }
+  .jhero__by {
+    margin-top: 1.6rem;
+    font-family: var(--font-script);
+    font-size: min(3.2rem, 40px);
+    line-height: 1;
+  }
+  /* mobile: the categories sit in one centred, wrapping row */
+  .jhero__cats { margin-top: 2.8rem; align-self: stretch; }
+  .jhero__cats ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 2rem; }
+  .jhero__cats button {
+    font-weight: 500;
+    font-size: var(--fs-card);
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0.5;
+  }
+  .jhero__cats button[aria-pressed='true'] { opacity: 1; }
+  @media (hover: hover) {
+    .jhero__cats button { transition: opacity 0.4s; }
+    .jhero__cats button:hover { opacity: 1; }
+  }
+
+  /* desktop: Figma spacing (hero 437px; list starts at the page centre + 10px) */
+  @media (min-width: 64em) {
+    .jhero { padding: 4.8rem var(--edge) 6.9rem; }
+    .jhero__intro { margin-top: 2.6rem; }
+    .jhero__by { margin-top: 2.6rem; font-size: min(4rem, 40px); }
+    .jhero__cats { margin-top: 6rem; padding-left: calc(50% + 1rem); }
+    .jhero__cats ul { display: grid; justify-content: start; row-gap: 1.06rem; }
+  }
+</style>
+
+<script>
+  // Stick as much of the hero as fits in 45% of the screen (on phones just
+  // the categories), but always the whole category list with a little room.
+  const hero = document.querySelector<HTMLElement>('[data-journal-hero]');
+  const band = hero?.querySelector<HTMLElement>('[data-hero-band]');
+  if (hero && band) {
+    const place = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const keep = band.offsetTop - 2 * rem; // band.offsetTop is measured inside the hero
+      // phones: only the category row stays; desktop: up to 45% of the screen
+      const room = window.matchMedia('(min-width: 64em)').matches ? 0.45 : 0;
+      const top = Math.max(-keep, Math.min(0, window.innerHeight * room - hero.offsetHeight));
+      hero.style.top = `${Math.round(top)}px`;
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener('resize', place);
+  }
+</script>

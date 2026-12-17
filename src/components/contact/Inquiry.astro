@@ -1,0 +1,236 @@
+---
+// Figma: "Contact Form Section" (95:12330). A photo with a torn-paper note
+// from Jade over its top-left corner and the contact e-mail at its foot,
+// next to the black inquiry form.
+import Media from '../Media.astro';
+import Lines from '../Lines.astro';
+import Roll from '../Roll.astro';
+import { Image } from 'astro:assets';
+import { site } from '../../data/site';
+import photo from '../../assets/images/journal/bride-tiles.jpg';
+import paper from '../../assets/images/contact/note-paper.png';
+
+const heard = ['Instagram', 'Pinterest', 'Google search', 'A friend or family', 'A planner or venue', 'Other'];
+---
+<section class="inquiry">
+  <div class="inquiry__side">
+    <Media src={photo} alt="Bride in a tiled room, lit by a single lamp, a tulle wrap around her arms"
+      class="inquiry__photo" sizes="(min-width: 1024px) 47vw, 92vw" />
+
+    <aside class="note" data-rise style="--delay: 0.3s" aria-label="Note from the author">
+      <Image src={paper} alt="" class="note__paper" widths={[400, 640]} sizes="(min-width: 1024px) 21vw, 66vw" />
+      <h2 class="note__title">Note from author</h2>
+      <p class="note__body">You’re always welcome to reach out directly. A little note, a question or simply a hello my inbox is open.</p>
+      <Lines class="note__sign" write delay={0.9} lines={['xoxo, Jade']} />
+    </aside>
+
+    <div class="inquiry__info">
+      <Lines as="h2" class="inquiry__label" lines={['Contact information']} />
+      <a class="mono inquiry__email" href={`mailto:${site.email}`} data-mask>
+        <span class="line"><span class="line__inner">{site.email}</span></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="cform" data-rise>
+    <!--
+      TODO: connect a form service. This form does not send anywhere yet:
+      set `action` to your endpoint (e.g. Formspree, Netlify Forms, Basin or
+      your own API), keep method="post", and remove the preventDefault() in
+      the script below (or replace it with a fetch() to the endpoint).
+    -->
+    <form class="cform__form" action="#" method="post" data-contact-form>
+      <div class="field" data-rise>
+        <label for="cf-name">Your name*</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" placeholder="Type here" required />
+      </div>
+      <div class="field" data-rise>
+        <label for="cf-partner">Your partner’s name</label>
+        <input id="cf-partner" name="partner" type="text" placeholder="Type here" />
+      </div>
+      <div class="field" data-rise>
+        <label for="cf-email">Email address*</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" placeholder="Type here" required />
+      </div>
+      <div class="field" data-rise>
+        <label for="cf-type">Event type*</label>
+        <input id="cf-type" name="event_type" type="text" placeholder="Type here" required />
+      </div>
+      <div class="field field--date" data-rise>
+        <label for="cf-date">Event date*</label>
+        <span class="field__control">
+          <input id="cf-date" name="event_date" type="date" required />
+          <span class="field__ph" aria-hidden="true">Select date</span>
+          <svg class="field__icon" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="9" cy="9" r="7.5" /><rect x="6" y="7" width="6" height="5" rx="0.5" />
+            <path d="M8 5.5v2M10 5.5v2" />
+          </svg>
+        </span>
+      </div>
+      <div class="field" data-rise>
+        <label for="cf-location">Location*</label>
+        <input id="cf-location" name="location" type="text" autocomplete="address-level2" placeholder="Type here" required />
+      </div>
+      <div class="field field--message" data-rise>
+        <label for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows="4" placeholder="Tell me more.."></textarea>
+      </div>
+      <div class="field field--select" data-rise>
+        <label for="cf-heard">How did you hear about me?</label>
+        <span class="field__control">
+          <select id="cf-heard" name="heard">
+            <option value="" selected>Select option</option>
+            {heard.map((h) => <option value={h}>{h}</option>)}
+          </select>
+          <svg class="field__icon" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M4.5 7l4.5 4.5L13.5 7" />
+          </svg>
+        </span>
+      </div>
+      <button type="submit" class="cform__send" data-rise><Roll text="/ send message" /></button>
+    </form>
+
+    <div class="cform__thanks" role="status" aria-live="polite" hidden>
+      <p class="lead" data-thanks-title>Thank you.</p>
+      <p class="mono">Your message is on its way. I’ll be in touch very soon.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The form has no endpoint yet (see the TODO in the markup): the browser
+  // checks the required fields, then we show the thank-you state instead of
+  // leaving the page.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const thanks = form.parentElement!.querySelector<HTMLElement>('.cform__thanks')!;
+    const name = String(new FormData(form).get('name') || '').trim().split(/\s+/)[0];
+    if (name) thanks.querySelector('[data-thanks-title]')!.textContent = `Thank you, ${name}.`;
+    form.hidden = true;
+    thanks.hidden = false;
+  });
+</script>
+
+<style>
+  .inquiry {
+    display: grid;
+    gap: 0;
+    margin: 0 var(--edge) 6rem;
+  }
+  @media (min-width: 64em) {
+    .inquiry { grid-template-columns: 67rem 65rem; margin: 4rem 6rem 6.8rem; }
+  }
+
+  /* Left: photo, paper note, contact line */
+  .inquiry__side { position: relative; margin-top: 3rem; aspect-ratio: 670 / 855; }
+  @media (min-width: 64em) { .inquiry__side { margin-top: 0; aspect-ratio: auto; height: 85.5rem; } }
+  .inquiry__side :global(.inquiry__photo) { position: absolute; inset: 0; }
+
+  .note {
+    --k: 0.07rem; /* one Figma px of the paper */
+    position: absolute; z-index: 2;
+    left: -0.8rem; top: -3rem;
+    width: calc(299 * var(--k)); height: calc(399 * var(--k));
+    color: #000;
+  }
+  @media (min-width: 64em) { .note { --k: 0.1rem; left: -2rem; top: -3.4rem; } }
+  .note :global(.note__paper) {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    filter: drop-shadow(0 0.4rem 1.2rem rgba(0, 0, 0, 0.12));
+  }
+  .note__title, .note__body, .note :global(.note__sign) { position: relative; margin-left: calc(78 * var(--k)); }
+  .note__title {
+    padding-top: calc(67 * var(--k));
+    font-weight: 500; font-size: min(1.2rem, 12px); line-height: 1.2; text-transform: uppercase;
+  }
+  .note__body {
+    margin-top: calc(23 * var(--k));
+    width: max(calc(148 * var(--k)), 13rem);
+    font-size: min(1.3rem, 13px); line-height: 1.25;
+  }
+  .note :global(.note__sign) {
+    position: absolute; left: 0; top: calc(301 * var(--k));
+    font-family: var(--font-script); font-size: min(4rem, 40px); line-height: 1; white-space: nowrap;
+  }
+  @media (max-width: 63.99em) {
+    .note__body { font-size: 1.15rem; }
+    .note :global(.note__sign) { font-size: 3rem; top: calc(290 * var(--k)); }
+  }
+
+  .inquiry__info { position: absolute; left: 2rem; bottom: 2.4rem; color: #fff; }
+  @media (min-width: 64em) { .inquiry__info { left: 6.3rem; bottom: 4.1rem; } }
+  .inquiry__info :global(.inquiry__label) {
+    font-weight: 500; font-size: min(1.2rem, 12px); line-height: 1.2; text-transform: uppercase;
+  }
+  .inquiry__email { display: block; margin-top: 1.3rem; line-height: 1.3; }
+
+  /* Right: the black form panel */
+  .cform {
+    display: flex; flex-direction: column;
+    background: #000; color: #fff;
+    padding: 4rem 2rem 4rem;
+  }
+  @media (min-width: 64em) { .cform { padding: 10.4rem 7rem 7rem; } }
+  .cform__form { display: flex; flex-direction: column; gap: 3rem; flex: 1; }
+
+  .field {
+    display: grid; grid-template-columns: 12.4rem 1fr; column-gap: 1.6rem;
+    align-items: start;
+    min-height: 2.9rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  @media (min-width: 64em) { .field { grid-template-columns: 24.5rem 1fr; column-gap: 2rem; } }
+  .field label {
+    font-weight: 500; font-size: min(1.2rem, 12px); line-height: 1.2; text-transform: uppercase;
+    padding: 0.1rem 0 1.2rem;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; min-width: 0;
+    margin: 0; padding: 0 0 1.2rem; border: 0; border-radius: 0;
+    background: transparent; color: #fff;
+    font-family: var(--font-mono); font-size: 12px;
+    line-height: 1.3; text-transform: uppercase;
+    outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .field input::placeholder, .field textarea::placeholder { color: rgba(255, 255, 255, 0.35); opacity: 1; }
+  .field:focus-within { border-bottom-color: rgba(255, 255, 255, 0.7); }
+  .field textarea { resize: none; min-height: 8.2rem; display: block; }
+  .field--message { min-height: 9.6rem; }
+
+  .field__control { position: relative; display: block; }
+  .field__icon {
+    position: absolute; right: 0; top: -0.1rem;
+    width: 1.8rem; height: 1.8rem; pointer-events: none;
+  }
+
+  /* Date: our own "Select date" placeholder until a date is picked; the
+     native picker opens from anywhere on the field (icon included). */
+  .field--date input { color-scheme: dark; position: relative; min-height: 2.8rem; padding-right: 2.6rem; }
+  .field--date input::-webkit-calendar-picker-indicator {
+    position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer;
+  }
+  .field__ph {
+    position: absolute; left: 0; top: 0; pointer-events: none;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.3; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+  }
+  .field--date input:valid + .field__ph,
+  .field--date input:focus + .field__ph { display: none; }
+  .field--date input:invalid:not(:focus)::-webkit-datetime-edit { color: transparent; }
+
+  .field--select select { padding-right: 2.6rem; cursor: pointer; }
+  .field--select select:has(option[value='']:checked) { color: rgba(255, 255, 255, 0.35); }
+  .field--select option { color: #000; background: #fff; text-transform: none; }
+
+  .cform__send {
+    align-self: flex-start;
+    margin-top: auto; padding-top: 4rem;
+    font-weight: 500; font-size: min(1.2rem, 12px); text-transform: uppercase;
+  }
+  @media (min-width: 64em) { .cform__send { padding-top: 0; } }
+
+  .cform__thanks { margin: auto 0; display: grid; gap: 1.6rem; }
+  .cform__thanks[hidden], .cform__form[hidden] { display: none; }
+</style>

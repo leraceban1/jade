@@ -1,0 +1,58 @@
+---
+// Handwritten text revealed word by word. Figma note (Meet Jade, y≈1306):
+// "Script text reveal by word – smooth speed". Each word is wiped in from
+// the left while it fades up, one after another at an even, unhurried
+// pace. Lines are fixed (as in the design); the words of every line share
+// one running count so the reveal flows from line to line.
+interface Props {
+  lines: string[];
+  as?: string;
+  class?: string;
+  style?: string;
+  step?: number;  // seconds between words
+  delay?: number; // seconds before the first word
+}
+const { lines, as: Tag = 'p', class: className, style, step = 0.14, delay = 0 } = Astro.props;
+let n = 0;
+const words = lines.map((l) => l.split(' ').map((w) => ({ w, i: n++ })));
+---
+<Tag class:list={['sw', className]} style={[style, `--sw-step:${step}s;--sw-delay:${delay}s`].filter(Boolean).join(';')} data-script-words>
+  {words.map((line) => (
+    <span class="sw__line">{line.map(({ w, i }) => <><span class="sw__word" style={`--w:${i}`}>{w}</span>{' '}</>)}</span>
+  ))}
+</Tag>
+
+<style>
+  .sw__line { display: block; }
+  .sw__word { display: inline-block; }
+  :global(.js) .sw__word {
+    opacity: 0;
+    transform: translateY(0.12em);
+    clip-path: inset(-40% 100% -40% -10%);
+    transition:
+      clip-path 1.1s cubic-bezier(0.45, 0, 0.25, 1),
+      opacity 1.1s cubic-bezier(0.45, 0, 0.25, 1),
+      transform 1.4s var(--ease-expo);
+    transition-delay: calc(var(--sw-delay) + var(--w) * var(--sw-step));
+  }
+  :global(.js) .sw.is-in .sw__word { opacity: 1; transform: none; clip-path: inset(-40% -15% -40% -10%); }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .sw__word { opacity: 1; transform: none; clip-path: none; transition: none; }
+  }
+</style>
+
+<script>
+  const els = document.querySelectorAll<HTMLElement>('[data-script-words]');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    els.forEach((el) => el.classList.add('is-in'));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -15% 0px' });
+    els.forEach((el) => io.observe(el));
+  }
+</script>

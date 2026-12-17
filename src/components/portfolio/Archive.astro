@@ -1,0 +1,224 @@
+---
+// Figma: "moving text in loop" (95:10518) + "Portfolio Listing Section"
+// (95:10528). Note on the running line: "This is a moving in loop bar – add
+// its animation, make it sticky to the top when scrolling down".
+//
+// The line loops continuously. Once it reaches the top of the screen it
+// stays pinned there (position: sticky) for as long as the gallery is on
+// screen, shrinking to about half its height so the photos keep most of the
+// screen and scroll underneath it. It lets go when the gallery ends, before
+// the footer.
+//
+// The gallery: nine rows of five photos (Figma "Frame 26"–"Frame 34"), each
+// row a run of five sizes separated by 52px gaps; some photos drop down
+// inside their row. Four rotated script words sit in the gaps. Each photo
+// slides in as it enters (staggered along its row) and eases in on hover.
+import LoopBar from './LoopBar.astro';
+import Media from '../Media.astro';
+import { site } from '../../data/site';
+import type { ImageMetadata } from 'astro';
+
+import brideWall from '../../assets/images/menu/menu-bride-wall.jpg';
+import softFabric from '../../assets/images/journal/soft-fabric.jpg';
+import brideCurtain from '../../assets/images/portfolio/bride-curtain.jpg';
+import coupleWindow from '../../assets/images/journal/couple-window.jpg';
+import coupleBw from '../../assets/images/journal/couple-bw.jpg';
+import endLow from '../../assets/images/strip-end-low.jpg';
+import archWide from '../../assets/images/strip-arch-wide.jpg';
+import gardenBride from '../../assets/images/strip-garden-bride.jpg';
+import veilClose from '../../assets/images/portfolio/veil-close.jpg';
+import archRun from '../../assets/images/portfolio/bride-arch-run.jpg';
+import brideStudio from '../../assets/images/strip-bride-studio.jpg';
+import blurred from '../../assets/images/portfolio/blurred-portrait.jpg';
+import shadows from '../../assets/images/strip-shadows.jpg';
+import beach from '../../assets/images/portfolio/beach-dance.jpg';
+import shutters from '../../assets/images/portfolio/shutters-street.jpg';
+import veilSmile from '../../assets/images/journal/veil-smile.jpg';
+import brickArch from '../../assets/images/portfolio/brick-arch.jpg';
+import laceCup from '../../assets/images/portfolio/lace-cup.jpg';
+import streetBw from '../../assets/images/journal/street-bw.jpg';
+import pearls from '../../assets/images/portfolio/bride-pearls-studio.jpg';
+import brideTiles from '../../assets/images/journal/bride-tiles.jpg';
+import windowBw from '../../assets/images/journal/window-bw.jpg';
+import dinner from '../../assets/images/journal/dinner.jpg';
+import gardenPath from '../../assets/images/journal/garden-path.jpg';
+
+// Each distinct picture once (Figma repeats several of them).
+const img: Record<string, [ImageMetadata, string]> = {
+  brideWall: [brideWall, 'Bride in a sculpted gown reaching up against a pale stone wall'],
+  softFabric: [softFabric, 'Sheer fabric gathered in soft folds'],
+  brideCurtain: [brideCurtain, 'Bride looking back over her shoulder in front of a white curtain'],
+  coupleWindow: [coupleWindow, 'A couple on the steps of a tall, bare hall lit by one window'],
+  coupleBw: [coupleBw, 'Black and white portrait of a bride and groom in the street'],
+  endLow: [endLow, 'Wedding moment photographed from low down'],
+  archWide: [archWide, 'A couple framed by a wide arch'],
+  gardenBride: [gardenBride, 'Bride standing in a garden'],
+  veilClose: [veilClose, 'Black and white close-up of a face behind tulle'],
+  archRun: [archRun, 'Bride running through a stone passage, veil flying'],
+  brideStudio: [brideStudio, 'Bride posing in a studio'],
+  blurred: [blurred, 'Blurred portrait of a woman behind red graffiti'],
+  shadows: [shadows, 'Two silhouettes cast on a warm wall'],
+  beach: [beach, 'Two people dancing on the beach with their arms open'],
+  shutters: [shutters, 'Sunlight on shuttered windows in a narrow street'],
+  veilSmile: [veilSmile, 'Smiling bride under a long veil'],
+  brickArch: [brickArch, 'Bride and groom under a vaulted brick arch'],
+  laceCup: [laceCup, 'Hands in lace sleeves holding a cup on a stone bench'],
+  streetBw: [streetBw, 'Black and white street scene along a riverside wall'],
+  pearls: [pearls, 'Bride in an off-shoulder dress touching her pearl earring'],
+  brideTiles: [brideTiles, 'Bride in a tiled room lit by a single lamp'],
+  windowBw: [windowBw, 'Silhouette of a bride at a tall window'],
+  dinner: [dinner, 'A couple relaxing in armchairs after dinner'],
+  gardenPath: [gardenPath, 'A couple on a garden path between clipped hedges'],
+};
+
+// Photo sizes in Figma px: A/B tall, C portrait, D/E landscape.
+const sizes = { A: [215, 315], B: [233, 315], C: [215, 279], D: [233, 161], E: [215, 161] } as const;
+type Size = keyof typeof sizes;
+// One row = five [image, size, drop within the row].
+const rows: [string, Size, number][][] = [
+  [['brideWall', 'A', 0], ['softFabric', 'D', 0], ['brideCurtain', 'C', 0], ['coupleWindow', 'B', 0], ['coupleBw', 'E', 0]],
+  [['endLow', 'A', 0], ['archWide', 'D', 0], ['gardenBride', 'E', 0], ['veilClose', 'C', 0], ['archRun', 'B', 0]],
+  [['brideStudio', 'A', 0], ['blurred', 'D', 154], ['shadows', 'C', 36], ['brideWall', 'B', 0], ['beach', 'E', 154]],
+  [['archRun', 'A', 0], ['shutters', 'D', 0], ['veilSmile', 'C', 0], ['brickArch', 'E', 0], ['laceCup', 'B', 0]],
+  [['streetBw', 'A', 0], ['brideWall', 'B', 0], ['pearls', 'C', 36], ['brideTiles', 'D', 154], ['windowBw', 'E', 154]],
+  [['pearls', 'A', 0], ['dinner', 'D', 0], ['archRun', 'E', 0], ['gardenPath', 'C', 0], ['streetBw', 'B', 0]],
+  [['brideWall', 'A', 0], ['windowBw', 'C', 36], ['brideTiles', 'D', 154], ['archRun', 'E', 154], ['archRun', 'B', 0]],
+  [['pearls', 'A', 0], ['archRun', 'D', 0], ['dinner', 'E', 0], ['pearls', 'C', 0], ['streetBw', 'B', 0]],
+  [['streetBw', 'A', 0], ['brideTiles', 'D', 154], ['pearls', 'C', 36], ['archRun', 'B', 0], ['brideWall', 'E', 154]],
+];
+const ROW = 315, ROW_GAP = 60, GAP = 52, LEFT = 61;
+
+// Script words: centre point in Figma px (relative to the grid) and the row
+// they follow on mobile.
+const words = [
+  { text: 'intimate.', x: 521, y: 710, after: 1 },
+  { text: 'authentic.', x: 1026, y: 1495, after: 3 },
+  { text: 'timeless.', x: 758, y: 2228, after: 5 },
+  { text: 'unscripted.', x: 526, y: 2957, after: 7 },
+];
+
+const tiles = rows.map((row, r) => {
+  let x = LEFT;
+  return row.map(([key, size, drop], c) => {
+    const [w, h] = sizes[size];
+    const tile = { src: img[key][0], alt: img[key][1], x, y: r * (ROW + ROW_GAP) + drop, w, h, c };
+    x += w + GAP;
+    return tile;
+  });
+});
+const height = rows.length * (ROW + ROW_GAP) - ROW_GAP;
+const name = `${site.first} ${site.last}`;
+---
+<section class="archive" aria-label="Portfolio">
+  <div class="archive__bar" data-archive-bar>
+    <div class="archive__bar-bg"></div>
+    <div class="archive__bar-scale">
+      <LoopBar label={`By ${name}`} repeat={3} duration={60}
+        style="--gap: calc(var(--size) * 0.28)" items={[{ word: `${name} by` }]} />
+    </div>
+  </div>
+
+  <div class="archive__grid" style={`--h-grid: ${height / 10}rem`}>
+    {tiles.map((row, r) => [
+      row.map((t) => (
+        <Media src={t.src} alt={t.alt} class="tile"
+          sizes="(min-width: 1024px) 17vw, 46vw"
+          style={`--x: ${t.x / 10}rem; --y: ${t.y / 10}rem; --w: ${t.w / 10}rem; --h: ${t.h / 10}rem; --ar: ${t.w} / ${t.h}; --delay: ${t.c * 0.08}s`} />
+      )),
+      words.filter((w) => w.after === r).map((w) => (
+        <p class="tile-word" style={`--x: ${w.x / 10}rem; --y: ${w.y / 10}rem`} data-write>
+          <span class="line"><span class="line__inner">{w.text}</span></span>
+        </p>
+      )),
+    ])}
+  </div>
+</section>
+
+<script>
+  // Pinned state: the bar shrinks once it is stuck to the top of the screen.
+  const bar = document.querySelector<HTMLElement>('[data-archive-bar]');
+  if (bar) {
+    let pending = false;
+    const update = () => {
+      pending = false;
+      const top = bar.getBoundingClientRect().top;
+      const parentBottom = bar.parentElement!.getBoundingClientRect().bottom;
+      bar.classList.toggle('is-stuck', top <= 0.5 && parentBottom > bar.offsetHeight);
+    };
+    const onScroll = () => { if (!pending) { pending = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>
+
+<style>
+  .archive { --bar-h: 10rem; --bar-stuck: 0.6; position: relative; padding-bottom: 6rem; }
+  @media (min-width: 64em) {
+    .archive { --bar-h: 20rem; --bar-stuck: 0.5; padding-bottom: 11.8rem; }
+  }
+
+  /* The running line: sticky inside the section, over the grid */
+  .archive__bar { position: sticky; top: 0; z-index: 5; height: var(--bar-h); overflow: hidden; }
+  .archive__bar-bg {
+    position: absolute; inset: 0;
+    background: var(--color-bg);
+    transform-origin: 50% 0;
+    transition: transform 0.9s var(--ease-expo);
+  }
+  .archive__bar-scale {
+    position: relative;
+    transform-origin: 0 0;
+    transition: transform 0.9s var(--ease-expo);
+  }
+  .archive__bar.is-stuck .archive__bar-bg { transform: scaleY(var(--bar-stuck)); }
+  .archive__bar.is-stuck .archive__bar-scale { transform: scale(var(--bar-stuck)); }
+  /* the shrunken line is narrower than the screen: keep it running edge to edge */
+  .archive__bar-scale :global(.loop) { width: calc(100vw / var(--bar-stuck)); }
+
+  /* Mobile: two columns, photos keep their Figma proportions */
+  .archive__grid {
+    margin: 3rem var(--edge) 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4rem 1.2rem;
+    align-items: start;
+  }
+  .archive__grid :global(.tile) { aspect-ratio: var(--ar); }
+  .tile-word {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-family: var(--font-script);
+    font-size: min(4rem, 40px);
+    line-height: 1;
+    transform: rotate(-30deg);
+    padding: 1rem 0;
+  }
+
+  /* Desktop: placed as in Figma */
+  @media (min-width: 64em) {
+    .archive__grid { position: relative; display: block; margin: 6.2rem 0 0; height: var(--h-grid); }
+    .archive__grid :global(.tile) {
+      position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+      aspect-ratio: auto;
+    }
+    .tile-word {
+      position: absolute; left: var(--x); top: var(--y);
+      padding: 0; transform: translate(-50%, -50%) rotate(-30deg);
+      white-space: nowrap;
+    }
+  }
+
+  /* Hover: the photo eases in a little (after it has slid in) */
+  @media (hover: hover) {
+    .archive__grid :global(.tile.is-in:hover img) {
+      transform: scale(1.06) !important;
+      transition: transform 1.2s var(--ease-expo) !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .archive__bar-bg, .archive__bar-scale { transition: none; }
+    .archive__grid :global(.tile:hover img) { transform: none !important; }
+  }
+</style>

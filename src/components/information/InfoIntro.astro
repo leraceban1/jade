@@ -1,0 +1,110 @@
+---
+// Figma: "Services Info Section" (95:11974). The statement lights up word
+// by word; "The experience" text masks in.
+// Note at the photo band (y≈1478): "This is a video for now, convert it to
+// animation". The video is a loose grid of photos drifting upwards, with
+// the page colour fading over the top of the band. Built as a slow,
+// endless upward drift of three staggered photo rows (rendered twice for a
+// seamless loop), paused while off screen.
+import Media from '../Media.astro';
+import type { ImageMetadata } from 'astro';
+import editorial from '../../assets/images/portfolio-editorials.jpg';
+import table from '../../assets/images/stories-table.jpg';
+import night from '../../assets/images/meet-jade/drift-night.jpg';
+import stairs from '../../assets/images/journal/couple-window.jpg';
+import couples from '../../assets/images/portfolio-couples.jpg';
+import veilCouple from '../../assets/images/meet-jade/drift-veil-couple.jpg';
+import gardens from '../../assets/images/contact-gardens.jpg';
+import palm from '../../assets/images/meet-jade/drift-palm.jpg';
+import groom from '../../assets/images/meet-jade/drift-groom.jpg';
+import arch from '../../assets/images/meet-jade/drift-arch.jpg';
+import lace from '../../assets/images/portfolio/lace-cup.jpg';
+import sea from '../../assets/images/footer-2.jpg';
+import heroCouple from '../../assets/images/hero-couple.jpg';
+import scarf from '../../assets/images/meet-jade/intro-bride-scarf.jpg';
+import aboutVeil from '../../assets/images/about-veil.jpg';
+
+// [image, x, y, w, h] in Figma px inside one 810px loop period
+// (positions and sizes taken from the video frame, scaled to the page)
+const photos: [ImageMetadata, number, number, number, number][] = [
+  [editorial, 110, 10, 129, 160], [table, 386, 0, 123, 165], [night, 659, 32, 128, 84],
+  [stairs, 961, 0, 161, 128], [couples, 1197, 20, 150, 100],
+  [veilCouple, 2, 288, 156, 235], [gardens, 342, 362, 157, 104], [palm, 663, 307, 125, 188],
+  [groom, 961, 282, 153, 229], [arch, 1236, 366, 143, 95],
+  [lace, 123, 600, 118, 150], [sea, 387, 590, 129, 168], [heroCouple, 641, 600, 144, 128],
+  [scarf, 918, 590, 136, 154], [aboutVeil, 1228, 600, 140, 160],
+];
+const em = (n: number) => `${n / 10}em`;
+---
+<section class="iintro">
+  <p class="iintro__statement display" data-words>
+    I approach every celebration with an appreciation for the things that happen naturally. The spontaneous embraces, the familiar glances across a room, the quiet moments between all the excitement.
+  </p>
+
+  <div class="iintro__text">
+    <h2 class="iintro__label label" data-mask><span class="line"><span class="line__inner">The experience</span></span></h2>
+    <p data-mask data-split style="--delay: 0.1s">My work brings together a documentary perspective and an editorial eye, allowing space for genuine emotion while remaining attentive to composition, light and atmosphere.</p>
+    <p class="iintro__gap" data-mask data-split style="--delay: 0.2s">There is no need to perform or make things look a certain way. I’ll offer direction when it feels right, but more often, I’ll encourage you to be present, enjoy the people around you and let your story unfold.</p>
+    <p data-mask data-split style="--delay: 0.3s">Whether you’re planning an intimate gathering or a celebration somewhere far from home, I believe the experience should feel just as personal as the photographs themselves.</p>
+  </div>
+
+  <div class="drift" data-marquee data-rise aria-hidden="true">
+    <div class="drift__track">
+      {[0, 810].map((off) => photos.map(([src, x, y, w, h]) => (
+        <Media src={src} alt="" rise={false} class="drift__photo"
+          style={`left:${em(x)};top:${em(y + off)};width:${em(w)};height:${em(h)}`}
+          sizes="(min-width: 1024px) 12vw, 25vw" />
+      )))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .iintro { position: relative; padding: 4rem var(--edge) 0; }
+  .iintro__statement {
+    font-size: min(3rem, 30px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+  }
+  .iintro__text {
+    margin-top: 5rem;
+    display: grid; row-gap: 0;
+    font-size: var(--fs-body); line-height: 1.25;
+  }
+  .iintro__label { font-size: var(--fs-mono); line-height: 1.2; margin-bottom: 2.3rem; }
+  .iintro__gap { margin-top: 1.25em; }
+
+  /* Photo band: 1em = one Figma px x 10, smaller on mobile (centred) */
+  .drift {
+    position: relative;
+    margin: 4rem calc(var(--edge) * -1) 0;
+    height: 36.9em;
+    font-size: 0.6rem;
+    overflow: hidden;
+  }
+  .drift::after { /* page colour fading over the top (Figma "Rectangle 38") */
+    content: ''; position: absolute; inset: 0 0 auto; height: 23.7em; z-index: 1;
+    background: linear-gradient(var(--color-bg) 4.1em, rgba(253, 252, 248, 0));
+  }
+  .drift__track {
+    position: absolute; left: 50%; top: 0; width: 144em; margin-left: -72em;
+    transform: translate3d(0, -22em, 0);
+    animation: drift 60s linear infinite;
+    will-change: transform;
+  }
+  .drift.is-paused .drift__track { animation-play-state: paused; }
+  .drift__track :global(.drift__photo) { position: absolute; }
+  @keyframes drift { to { transform: translate3d(0, -103em, 0); } }
+
+  @media (min-width: 64em) {
+    .iintro { height: 104.6rem; padding: 0; }
+    .iintro__statement {
+      position: absolute; left: 6rem; top: 7.3rem; width: 132rem;
+      font-size: var(--fs-display);
+    }
+    .iintro__text { position: absolute; left: 89.8rem; top: 43.3rem; width: 48.2rem; margin: 0; }
+    .drift { position: absolute; left: 0; top: 67.7rem; width: 100%; margin: 0; font-size: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .drift__track { animation: none; } }
+</style>

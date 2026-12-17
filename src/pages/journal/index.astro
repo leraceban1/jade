@@ -1,0 +1,19 @@
+---
+// Figma: "Journal" (95:12456).
+import Base from '../../layouts/Base.astro';
+import JournalHero from '../../components/journal/JournalHero.astro';
+import JournalListing from '../../components/journal/JournalListing.astro';
+---
+<Base title="Journal" description="Collected stories – little chapters gathered along the way, by Jade Smith.">
+  <!-- the sticky hero only stays within this wrapper (hero + listing) -->
+  <div class="journal">
+    <JournalHero />
+    <JournalListing />
+  </div>
+</Base>
+
+<style>
+  /* content starts under the nav (68px mobile / 94px desktop) */
+  .journal { padding-top: 6.8rem; }
+  @media (min-width: 64em) { .journal { padding-top: 9.4rem; } }
+</style>

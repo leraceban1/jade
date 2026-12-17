@@ -1,0 +1,110 @@
+---
+// Figma: "Gallery unregular slides section" (95:11981), black.
+// Note (y≈2235): "This is a video for now, convert it to animation". The
+// video holds six photos scattered over the black. Built as a scroll-driven
+// parallax: each photo slides in, then drifts at its own speed as the
+// section passes, so the layout keeps shifting ("irregular slides"). The
+// photos sit exactly where Figma has them when the section is centred.
+import Media from '../Media.astro';
+import Lines from '../Lines.astro';
+import Roll from '../Roll.astro';
+import shutters from '../../assets/images/portfolio/shutters-street.jpg';
+import garden from '../../assets/images/journal/garden-bride.jpg';
+import street from '../../assets/images/journal/street-bw.jpg';
+import dinner from '../../assets/images/journal/dinner.jpg';
+import doorway from '../../assets/images/information/gallery-bride-doorway.jpg';
+import flowers from '../../assets/images/journal/orange-flowers.jpg';
+
+// speed in rem: how far the photo travels between section centre and edge
+const photos = [
+  { src: shutters, alt: 'Sunlit shutters on an old city street', speed: 10,
+    style: '--x: 78rem; --y: 17.6rem; --w: 18.7rem; --h: 28rem; --mx: 19rem; --my: 0; --mw: 15rem; --mh: 22.5rem' },
+  { src: garden, alt: 'Bride walking down a leafy garden path, seen from above', speed: -6,
+    style: '--x: 17.1rem; --y: 37.9rem; --w: 10rem; --h: 13.8rem; --mx: 2rem; --my: 7rem; --mw: 9rem; --mh: 12.4rem' },
+  { src: street, alt: 'A couple talking on a riverside wall as people pass, black and white', speed: 16,
+    style: '--x: 108.6rem; --y: 46.6rem; --w: 13.4rem; --h: 20.1rem; --mx: 26rem; --my: 25rem; --mw: 11rem; --mh: 16.5rem' },
+  { src: dinner, alt: 'Bride sitting on the groom’s lap in a warm lounge', speed: 5,
+    style: '--x: 55.1rem; --y: 55.5rem; --w: 15.1rem; --h: 22.7rem; --mx: 8rem; --my: 27rem; --mw: 13rem; --mh: 19.5rem' },
+  { src: doorway, alt: 'Bride in a veil sitting in a doorway', speed: 22,
+    style: '--x: 109.6rem; --y: 70.7rem; --w: 14.9rem; --h: 22.3rem; --mx: 23rem; --my: 46rem; --mw: 12rem; --mh: 18rem' },
+  { src: flowers, alt: 'Bride holding a large orange flower arrangement', speed: -3,
+    style: '--x: 21.6rem; --y: 75.2rem; --w: 8.9rem; --h: 13.4rem; --mx: 4rem; --my: 50rem; --mw: 9rem; --mh: 13.5rem' },
+];
+---
+<section class="moments" data-parallax>
+  <Lines as="h2" class="moments__title display"
+    lines={['For the', 'beautifully', 'ordinary', 'and the', 'wonderfully', 'unforgettable']} />
+  <a href="/portfolio/" class="moments__link label" data-mask>
+    <span class="line"><span class="line__inner"><Roll text="/ view portfolio" /></span></span>
+  </a>
+
+  <div class="moments__field">
+    {photos.map((p) => (
+      <div class="moments__par place" style={`${p.style}; --speed: ${p.speed}`} data-speed={p.speed}>
+        <Media src={p.src} alt={p.alt} class="moments__photo" sizes="(min-width: 1024px) 14vw, 35vw" />
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .moments {
+    position: relative;
+    background: #000; color: #fff;
+    padding: 6rem var(--edge) 8rem;
+    overflow: hidden;
+  }
+  .moments__title {
+    position: relative; z-index: 2;
+    font-size: min(3.6rem, 36px); line-height: 1;
+    letter-spacing: -0.03em;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+  }
+  .moments__link { display: inline-block; margin-top: 2.4rem; font-size: var(--fs-mono); line-height: 1; }
+  .moments__field { position: relative; height: 66rem; margin-top: 5rem; }
+  .moments__par { transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
+  .moments__par :global(.moments__photo) { width: 100%; height: 100%; }
+
+  @media (min-width: 64em) {
+    .moments { height: 96.9rem; padding: 0; }
+    .moments__title {
+      position: absolute; left: 5.9rem; top: 9.3rem; width: 50.2rem;
+      font-size: var(--fs-display); text-align: right;
+    }
+    .moments__title :global(.line__inner) { transform-origin: 100% 0; }
+    .moments__link { position: absolute; left: 127.6rem; top: 9.3rem; margin: 0; }
+    /* photos are placed against the whole section on desktop */
+    .moments__field { position: static; height: auto; margin: 0; }
+  }
+</style>
+
+<script>
+  // Parallax: --py = (0.5 - progress) x speed, so every photo is at its
+  // Figma position when the section is centred on screen.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
+  if (!reduced && sections.length) {
+    const items = sections.map((el) => ({
+      el,
+      pars: [...el.querySelectorAll<HTMLElement>('[data-speed]')].map((p) => ({ p, speed: parseFloat(p.dataset.speed || '0') })),
+    }));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const vh = window.innerHeight;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      for (const { el, pars } of items) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) continue;
+        const prog = (vh - r.top) / (vh + r.height); // 0 entering … 1 leaving
+        for (const { p, speed } of pars) {
+          p.style.setProperty('--py', `${((0.5 - prog) * 2 * speed * rem).toFixed(1)}px`);
+        }
+      }
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>

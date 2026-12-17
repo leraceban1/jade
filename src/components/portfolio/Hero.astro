@@ -1,0 +1,24 @@
+---
+// Figma: "Portfolio Hero Section" (95:10517). A photo at the top centre and
+// the two-line intro. The running name line that closes the hero in Figma
+// lives in Archive.astro, so it can stay pinned over the whole gallery.
+import Media from '../Media.astro';
+import Lines from '../Lines.astro';
+import hero from '../../assets/images/portfolio/hero-table.jpg';
+---
+<section class="phero stage" style="--h-stage: 58.8rem; --mh-stage: 34rem;">
+  <Media src={hero} alt="A couple seated at a candlelit banquet table beneath tall drapes"
+    class="place" eager sizes="(min-width: 1024px) 14vw, 30vw"
+    style="--x: 62.6rem; --y: 0; --w: 18.9rem; --h: 27.6rem; --mx: 13.9rem; --my: 0; --mw: 11.2rem; --mh: 16.4rem" />
+  <Lines as="h1" class="lead center place place--full phero__title"
+    lines={['A visual archive of human connection']}
+    style="--y: 34.6rem; --my: 20.4rem" />
+  <Lines class="mono center place place--full phero__text" delay={0.15}
+    lines={['Photographs gathered across places and seasons,', 'connected by a shared sense of humanity.']}
+    style="--y: 39.2rem; --my: 24.4rem" />
+</section>
+
+<style>
+  .phero__title { line-height: 1.3; }
+  .phero__text { line-height: 1.3; }
+</style>

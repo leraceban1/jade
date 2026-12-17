@@ -1,0 +1,56 @@
+---
+// Figma: "Journal Post Text Section" (95:12552). Heading, the story in two
+// columns, and the details list (right-aligned, under the second column).
+// Each block is a paragraph; `gap` = an empty line before the next one
+// (a single line break in Figma has no gap).
+interface Block { text: string; gap?: boolean }
+interface Props {
+  heading: string;
+  left: Block[];
+  right: Block[];
+  details: [string, string][];
+}
+const { heading, left, right, details } = Astro.props;
+---
+<section class="pbody" aria-label="The story">
+  <h2 class="pbody__heading lead center" data-mask data-split>{heading}</h2>
+  <div class="pbody__cols">
+    {[left, right].map((col, c) => (
+      <div class="pbody__col">
+        {col.map((b) => (
+          <p class:list={['pbody__p', { 'pbody__p--gap': b.gap }]} data-mask data-split
+            style={`--delay: ${c * 0.15}s`}>{b.text}</p>
+        ))}
+      </div>
+    ))}
+    <ul class="pbody__details mono" data-mask aria-label="Details">
+      {details.map(([k, v]) => (
+        <li class="line"><span class="line__inner">{k}: {v}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pbody { padding: 6rem var(--edge) 2rem; }
+  .pbody__heading { max-width: 48.2rem; margin: 0 auto; line-height: 1.3; }
+  .pbody__cols { margin-top: 3.2rem; display: grid; row-gap: 2.4rem; }
+  .pbody__p { font-size: var(--fs-body); line-height: 1.25; }
+  .pbody__p--gap { margin-bottom: 1.25em; }
+  .pbody__details { line-height: 1.3; text-align: right; margin-top: 1.6rem; }
+
+  /* desktop: columns at x 228 and 730, 482 wide, from y 961; details at
+     y 1221 (under the second column); section 858 → 1406 */
+  @media (min-width: 64em) {
+    .pbody { padding: 4.4rem 0 0; height: 54.8rem; }
+    .pbody__cols {
+      width: 98.4rem; margin: 3.8rem auto 0;
+      grid-template-columns: 48.2rem 48.2rem;
+      grid-template-rows: auto 1fr;
+      column-gap: 2rem; row-gap: 0;
+    }
+    .pbody__col:first-child { grid-row: 1 / 3; }
+    .pbody__details { grid-column: 2; align-self: start; margin-top: 0; padding-top: 0; }
+    .pbody__col:nth-child(2) { min-height: 26rem; }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+// Figma: "Dynamic Filler Block" (95:12012): full-width dark photo with the
+// JADE·SMITH name bar in white. Note: "This is a moving in loop bar – add
+// its animation, make it sticky to the top when scrolling down".
+// The shared Marquee runs the loop; here it sits in a sticky wrapper, so
+// once it reaches the top of the screen it stays there while the photo
+// scrolls up underneath, and leaves with the end of the section.
+import Media from '../Media.astro';
+import Marquee from '../Marquee.astro';
+import night from '../../assets/images/information/filler-night.jpg';
+import veil from '../../assets/images/portfolio/veil-close.jpg';
+import scarf from '../../assets/images/meet-jade/intro-bride-scarf.jpg';
+import flower from '../../assets/images/information/bar-3.jpg';
+---
+<section class="namebar">
+  <Media src={night} alt="A bride standing in a dark field under a night sky" rise={false}
+    class="namebar__bg" sizes="100vw" />
+  <div class="namebar__sticky">
+    <Marquee class="namebar__marquee" photos={[
+      { src: veil, alt: '' }, { src: scarf, alt: '' }, { src: flower, alt: '' },
+    ]} />
+  </div>
+</section>
+
+<style>
+  .namebar { position: relative; height: 60rem; padding-top: 22rem; overflow: clip; }
+  .namebar :global(.namebar__bg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .namebar::after { /* 10% black over the photo, as in Figma */
+    content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.1); pointer-events: none;
+  }
+  .namebar__sticky {
+    position: sticky; top: 2rem; z-index: 1;
+    color: #fff;
+  }
+  @media (min-width: 64em) {
+    .namebar { height: 90.7rem; padding-top: 35.4rem; }
+    .namebar__sticky { top: 3rem; }
+  }
+</style>

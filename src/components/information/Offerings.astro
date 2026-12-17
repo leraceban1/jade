@@ -1,0 +1,142 @@
+---
+// Figma: "Offerings Section" (95:11985). Three offerings, each with photos,
+// a short description, a mono list and "/ inquire" (-> contact), with
+// handwritten phrases between them (written in with the handwriting
+// effect). Text masks in, photos rise in.
+import Media from '../Media.astro';
+import Lines from '../Lines.astro';
+import Roll from '../Roll.astro';
+import overlook from '../../assets/images/information/wedding-bw-overlook.jpg';
+import stairs from '../../assets/images/journal/couple-window.jpg';
+import street from '../../assets/images/journal/street-bw.jpg';
+import pearls from '../../assets/images/portfolio/bride-pearls-studio.jpg';
+import wall from '../../assets/images/menu/menu-bride-wall.jpg';
+import rail from '../../assets/images/menu/menu-rail.jpg';
+
+const offers = [
+  {
+    title: '1/ Wedding session',
+    text: 'A thoughtful documentation of your wedding, capturing the atmosphere, the people, the details and everything that happens in between.',
+    list: ['Full-day storytelling', 'Personal approach', 'Curated gallery'],
+    style: '--x: 39.5rem; --y: 35.8rem',
+  },
+  {
+    title: '2/ Couple session',
+    text: 'An unhurried experience built around conversation, movement and the little things that make your connection yours. No elaborate plans, no expectations. Just the two of you, as you are.',
+    list: ['Engagement sessions', 'Anniversary stories'],
+    style: '--x: 73rem; --y: 109.2rem',
+  },
+  {
+    title: '3/ Editorials',
+    text: 'A thoughtful documentation of your wedding, capturing the atmosphere, the people, the details and everything that happens in between.',
+    list: ['Brand shootings', 'Lifestyle', 'Curated gallery'],
+    style: '--x: 39.5rem; --y: 182.5rem',
+  },
+];
+---
+<section class="offers">
+  <div class="offers__head center">
+    <Lines as="h2" class="lead" lines={['Explore offerings']} />
+    <Lines class="mono offers__intro" delay={0.15}
+      lines={['the many ways of celebrating love. there’s', 'room for your story here.']} />
+  </div>
+
+  <!-- 1 / Wedding -->
+  <Media src={overlook} alt="Groom watching his bride by a sea wall, black and white"
+    class="offers__photo offers__p1" sizes="(min-width: 1024px) 20vw, 50vw" />
+  <article class="offer offers__o1" style={offers[0].style}>
+    <h3 class="lead" data-mask><span class="line"><span class="line__inner">{offers[0].title}</span></span></h3>
+    <p class="offer__text" data-mask data-split style="--delay: 0.1s">{offers[0].text}</p>
+    <ul class="offer__list mono" data-mask style="--delay: 0.2s">{offers[0].list.map((l) => <li class="line"><span class="line__inner">{l}</span></li>)}</ul>
+    <a href="/contact/" class="offer__link label" data-mask style="--delay: 0.3s"><span class="line"><span class="line__inner"><Roll text="/ inquire" /></span></span></a>
+  </article>
+  <Media src={stairs} alt="Bride's dress caught mid-swirl on a staircase as the groom leans on the wall"
+    class="offers__photo offers__p2" position="50% 87%" sizes="(min-width: 1024px) 34vw, 90vw" />
+
+  <Lines class="offers__script offers__s1" write lines={['somewhere between here', 'and forever..']} />
+
+  <!-- 2 / Couple -->
+  <Media src={street} alt="A couple talking on a riverside wall as people pass, black and white"
+    class="offers__photo offers__p3" sizes="(min-width: 1024px) 40vw, 90vw" />
+  <article class="offer offers__o2" style={offers[1].style}>
+    <h3 class="lead" data-mask><span class="line"><span class="line__inner">{offers[1].title}</span></span></h3>
+    <p class="offer__text" data-mask data-split style="--delay: 0.1s">{offers[1].text}</p>
+    <ul class="offer__list mono" data-mask style="--delay: 0.2s">{offers[1].list.map((l) => <li class="line"><span class="line__inner">{l}</span></li>)}</ul>
+    <a href="/contact/" class="offer__link label" data-mask style="--delay: 0.3s"><span class="line"><span class="line__inner"><Roll text="/ inquire" /></span></span></a>
+  </article>
+  <Media src={pearls} alt="Bride touching her earring against a warm studio backdrop"
+    class="offers__photo offers__p4" sizes="(min-width: 1024px) 19vw, 50vw" />
+
+  <Lines class="offers__script offers__s2" write lines={['when the world feels', 'a little quieter..']} />
+
+  <!-- 3 / Editorials -->
+  <Media src={wall} alt="Bride reaching up against a pale stone wall"
+    class="offers__photo offers__p5" sizes="(min-width: 1024px) 20vw, 50vw" />
+  <article class="offer offers__o3" style={offers[2].style}>
+    <h3 class="lead" data-mask><span class="line"><span class="line__inner">{offers[2].title}</span></span></h3>
+    <p class="offer__text" data-mask data-split style="--delay: 0.1s">{offers[2].text}</p>
+    <ul class="offer__list mono" data-mask style="--delay: 0.2s">{offers[2].list.map((l) => <li class="line"><span class="line__inner">{l}</span></li>)}</ul>
+    <a href="/contact/" class="offer__link label" data-mask style="--delay: 0.3s"><span class="line"><span class="line__inner"><Roll text="/ inquire" /></span></span></a>
+  </article>
+  <Media src={rail} alt="Embroidered garments on a clothes rail"
+    class="offers__photo offers__p6" sizes="(min-width: 1024px) 34vw, 90vw" />
+</section>
+
+<style>
+  /* Mobile: one column, photos alternating sides */
+  .offers {
+    position: relative;
+    padding: 6rem var(--edge) 8rem;
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem;
+  }
+  .offers > * { grid-column: 1 / -1; }
+  .offers__head { margin-bottom: 6rem; }
+  .offers__head .lead, .offers__intro { line-height: 1.3; }
+  .offers__intro { margin-top: 2.5rem; }
+
+  .offer .lead { line-height: 1.3; }
+  .offer__text { margin-top: 1.9rem; font-size: var(--fs-body); line-height: 1.25; max-width: 31.5rem; }
+  .offer__list { margin-top: 3rem; line-height: 1.3; }
+  .offer__list .line { padding-bottom: 0; margin-bottom: 0; }
+  .offer__link { display: inline-block; margin-top: 3rem; font-size: var(--fs-mono); line-height: 1; }
+
+  .offers :global(.offers__photo) { height: auto; }
+  .offers :global(.offers__p1), .offers :global(.offers__p5) { grid-column: 1; aspect-ratio: 274 / 381; }
+  .offers :global(.offers__p4) { grid-column: 2; aspect-ratio: 265 / 381; }
+  .offers :global(.offers__p2), .offers :global(.offers__p3), .offers :global(.offers__p6) { aspect-ratio: 482 / 381; }
+  .offers :global(.offers__p3) { aspect-ratio: 573 / 381; }
+  .offers :global(.offers__p1), .offers :global(.offers__p4), .offers :global(.offers__p5) { margin-bottom: 2.4rem; }
+  .offers :global(.offers__p2), .offers :global(.offers__p6) { margin-top: 3.6rem; width: 85%; justify-self: end; }
+  .offers :global(.offers__p3) { margin-bottom: 2.4rem; }
+  .offers__o2 { order: 0; }
+
+  .offers__script {
+    font-family: var(--font-script);
+    font-size: min(3.2rem, 40px); line-height: 1;
+    margin: 6rem 0;
+    white-space: nowrap;
+  }
+  .offers__script :global(.line) { padding-bottom: 0.25em; margin-bottom: -0.25em; }
+  .offers__s1 { padding-left: 4rem; }
+  .offers__s2 { text-align: right; }
+  .offers__s2 :global(.line__inner) { display: inline-block; }
+
+  @media (min-width: 64em) {
+    .offers { display: block; height: 238.7rem; padding: 0; }
+    .offers__head { position: absolute; left: 0; top: 11rem; width: 100%; margin: 0; }
+    .offers__intro { margin-top: 2.5rem; }
+    .offer { position: absolute; left: var(--x); top: var(--y); width: 37.8rem; }
+    .offer__text { width: 31.5rem; height: 13.4rem; margin-top: 1.9rem; }
+    .offer__list { margin-top: 0; }
+    .offers :global(.offers__photo) { position: absolute; margin: 0 !important; aspect-ratio: auto; }
+    .offers :global(.offers__p1) { left: 6rem; top: 31.8rem; width: 27.4rem; height: 38.1rem; }
+    .offers :global(.offers__p2) { left: 89.8rem; top: 42.9rem; width: 48.2rem; height: 38.1rem; }
+    .offers :global(.offers__p3) { left: 6rem; top: 116.3rem; width: 57.3rem; height: 38.1rem; }
+    .offers :global(.offers__p4) { left: 111.5rem; top: 105.2rem; width: 26.5rem; height: 38.1rem; }
+    .offers :global(.offers__p5) { left: 6rem; top: 178.5rem; width: 27.4rem; height: 38.1rem; }
+    .offers :global(.offers__p6) { left: 89.8rem; top: 189.6rem; width: 48.2rem; height: 38.1rem; }
+    .offers__script { position: absolute; margin: 0; font-size: min(4rem, 40px); }
+    .offers__s1 { left: 23rem; top: 92.8rem; padding: 0; }
+    .offers__s2 { right: 6.3rem; top: 163.4rem; }
+  }
+</style>

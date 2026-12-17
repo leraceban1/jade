@@ -1,0 +1,28 @@
+---
+// Figma: "Journal Post Gallery Section - Horizontal Scroll" (95:12557),
+// 4292px wide. Pinned horizontal scroll via the shared Strip.
+import Strip from '../Strip.astro';
+import windowBw from '../../assets/images/journal/window-bw.jpg';
+import gardenPath from '../../assets/images/journal/garden-path.jpg';
+import windowLight from '../../assets/images/journal/window-light.jpg';
+import chateauNight from '../../assets/images/journal/chateau-night.jpg';
+import veilMotion from '../../assets/images/journal/veil-motion.jpg';
+import brideHair from '../../assets/images/journal/bride-hair.jpg';
+import dinner from '../../assets/images/journal/dinner.jpg';
+import brideTiles from '../../assets/images/journal/bride-tiles.jpg';
+
+// [image, alt, x, y, w, h] in Figma px, relative to the gallery frame
+const photos = [
+  [windowBw, 'Bride by an open window, black and white', 60, 140, 495, 692],
+  [gardenPath, 'The couple on a garden path between hedges', 735, 140, 153, 224],
+  [windowLight, 'Bride looking out of a tall window', 1018, 140, 189, 276],
+  [chateauNight, 'The château lit up at dusk', 735, 532, 472, 300],
+  [veilMotion, 'A bride in motion, her veil blurred', 1387, 140, 1116, 692, 'center 62%'],
+  [brideHair, 'Bride laughing, a bow in her hair', 2683, 140, 153, 224],
+  [dinner, 'The couple at dinner by candlelight', 2966, 140, 189, 276],
+  [brideTiles, 'Bride against a tiled wall', 2683, 532, 472, 300],
+  [windowLight, 'Bride at the window, the olive trees outside', 3335, 140, 435, 692],
+  [windowBw, 'Bride by the window in black and white', 3797, 140, 435, 692],
+] as const;
+---
+<Strip photos={photos} width={4292} label="Wedding gallery" />

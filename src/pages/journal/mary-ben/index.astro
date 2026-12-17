@@ -1,0 +1,35 @@
+---
+// Figma: "Journal Open Post" (95:12536).
+import Base from '../../../layouts/Base.astro';
+import PostHero from '../../../components/journal/PostHero.astro';
+import PostBody from '../../../components/journal/PostBody.astro';
+import PostGallery from '../../../components/journal/PostGallery.astro';
+
+const left = [
+  { text: 'Some places have a way of making time feel a little slower. Provence was one of them. Mary and Ben chose to celebrate their wedding at a beautiful countryside estate, surrounded by old olive trees, warm stone walls and the kind of afternoon light you wish you could hold on to a little longer.' },
+  { text: 'There was something wonderfully effortless about the entire day. Nothing felt hurried, nothing overly planned. The morning unfolded over coffee, quiet conversations and a few happy tears. Olivia moved through the house with an almost unbelievable calm, while James spent the last moments before the ceremony surrounded by his closest friends.', gap: true },
+  { text: 'As the afternoon settled in, everyone gathered beneath the trees for a ceremony that felt deeply personal. There were handwritten vows, familiar laughter and a few moments of silence that somehow said more than words could.', gap: true },
+  { text: 'We wandered through the estate together just before sunset. No elaborate direction, no need to make anything happen. Just the two of them, a little time away from the celebration and the freedom to enjoy a moment together.' },
+  { text: 'What I remember most isn’t a particular photograph or carefully arranged detail. It’s the way they looked at each other when they thought nobody was watching.' },
+];
+const right = [
+  { text: 'The evening carried on with long tables, candlelight, beautiful food and conversations that stretched well into the night. It was one of those celebrations that reminds you that the best photographs are rarely about creating something beautiful. They’re about recognizing it when it’s already there.', gap: true },
+  { text: 'Mary and Ben, thank you for letting me be part of such a meaningful chapter. Some stories are a pleasure to photograph, and yours was certainly one of them.' },
+];
+const details: [string, string][] = [
+  ['Location', 'Provence, France'],
+  ['Venue', 'Château de la Valette'],
+  ['Season', 'Late Summer'],
+  ['Photography', 'Wedding Editorial'],
+  ['Atmosphere', 'Intimate · Romantic · Effortless'],
+  ['Date', 'APRIL 2026'],
+];
+---
+<Base title="Mary + Ben. A Summer Wedding at Château de Villette, France"
+  description="Mary and Ben's summer wedding in Provence, photographed by Jade Smith.">
+  <PostHero
+    titleLines={['Mary + Ben.', 'A Summer Wedding', 'at Château de', 'Villette, France']}
+    category="Weddings" date="April 12, 2026" datetime="2026-04-12" />
+  <PostBody heading="A Summer Wedding in the Heart of Provence" left={left} right={right} details={details} />
+  <PostGallery />
+</Base>

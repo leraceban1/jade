@@ -1,6 +1,6 @@
 # jade-smith
 
-One-page portfolio template for a wedding and editorial photographer, built with [Astro](https://astro.build) from the Figma file page "FOR CLAUDE" (frame "Homepage concept", plus the hover frame "Portfolio Section – HOVER ZOOM IN EFFECT").
+Multi-page portfolio template for a wedding and editorial photographer, built with [Astro](https://astro.build) from the Figma file "Jade SC 2026" (section 95:12759: Homepage, Meet Jade, Information, Portfolio, Contact, Journal, Journal Open Post, burger menu and styleguide).
 
 ## Run locally
 
@@ -26,11 +26,15 @@ A private review copy lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY
 
 ## Structure
 
-- `src/pages/index.astro` – the page: Hero, Intro, Portfolio, About
-- `src/components/home/` – one file per Figma section, plus `Marquee.astro`
+- `src/pages/` – one folder per route: `/`, `/meet-jade/`, `/information/`, `/portfolio/`, `/contact/`, `/journal/`, `/journal/mary-ben/`
+- `src/components/<page>/` – one file per Figma section of that page
+- `src/components/` – shared pieces: `Nav.astro` (header + menu overlay), `Footer.astro`, `Marquee.astro`, `Strip.astro` (pinned horizontal gallery), `ContactCta.astro`, `Roll.astro` (button hover)
+- `src/layouts/Base.astro` – page shell: nav, main, footer
+- `src/data/site.ts` – name, email, menu pages, social links; `src/data/journal.ts` – journal posts and categories
+- `docs/BUILD-NOTES.md` – conventions and transcribed Figma notes for building new pages; `docs/figma-dump.js` – read-only layer dump
+- `scripts/fetch-image.sh` – download a Figma image into `src/assets/images/<page>/` (deduplicated via `scripts/image-hashes.txt`)
 - `src/components/Media.astro` – photo frame (optimised responsive image, slide-in)
 - `src/components/Lines.astro` – text with fixed line breaks, one mask per line
-- `src/data/site.ts` – name and tagline (rename the studio here)
 - `src/styles/global.css` – scaling, tokens, type, placement system, motion
 - `src/scripts/motion.js` – smooth scrolling, slide-in reveals, word-by-word scroll reveal, marquee pause
 - `src/assets/images/` – photos exported from Figma (optimised at build time)
@@ -62,6 +66,21 @@ A private review copy lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY
 | Scroll trigger – by first scroll the background colour changes as a slide in | Get in touch | When the section reaches the middle of the screen, a black panel slides up behind it and the type turns white (the second frame). Scrolling back up reverses it. The statement lights up word by word. |
 | Hover – spin 3 times the words slowly… landing on the 3rd – apply to all buttons | Every button and link | The label rolls up through three copies of itself over 1.6s and lands on the last one. Used on the nav, "/ view story", "/ connect", "/ read about", "/ connect with Jade", "/ send" and the footer links. Built as a vertical roll, like a slot machine. |
 
+### Pages added in round 4
+
+| Note in Figma | Where | Built as |
+|---|---|---|
+| Burger menu | Every page | MENU opens a full-screen black panel that slides down; the page list rises in one line at a time (current page dimmed), two photos, and the based / email / Instagram row. Esc or × closes it. |
+| Flipping card effect | Meet Jade hero | A 3D card: black side first, beige side on the back. Flips on hover, on tap, with Enter/Space, and once by itself shortly after it scrolls into view. |
+| Script text reveal by word – smooth speed | Meet Jade | Each handwritten word wipes in from the left while fading up, 0.14s apart. |
+| This is a video for now, convert it to animation | Meet Jade (photo field, "with love" frame), Information (hero card, photo band, black section) | Photo field and photo band: small photos drift slowly upward in an endless loop. "With love" frame and hero card: the photos take turns (a slideshow uncovering from the bottom / a deck where each new photo rises to the front). Black section: scroll parallax, each photo at its own speed. All pause off screen. |
+| Horizontal trigger scroll | Meet Jade testimonials, Journal post gallery | Same pinned sideways scroll as the homepage strip. |
+| Moving in loop bar, sticky to the top when scrolling down | Portfolio ("JADE SMITH BY"), Information (name bar over the dark photo) | The bar runs continuously and sticks to the top of the screen while its section scrolls underneath (on Portfolio it also shrinks to half height); it lets go when the section ends. |
+| Moving in loop bar | Contact ("GET [photo] IN TOUCH") | Endless marquee with photos between the words. |
+| Hero stays sticky so the categories are always visible; listing scrolls under the hero | Journal | The hero pins (on phones only the category row) and the cards slide up underneath it. Categories filter the cards, which fade out and rise back in. |
+| Auto slide moving in loop | Journal post photo row | Endless slow drift of the photos; pauses on hover and off screen. |
+| FAQ | Information | Accessible accordion, one answer open at a time, smooth height and turning chevron. |
+
 Smooth scrolling uses [Lenis](https://github.com/darkroomengineering/lenis), as on the reference site. Timings live in one place: the `--t-*` variables at the top of section 6 in `global.css`.
 
 All motion is turned off for visitors who ask for reduced motion, and all content stays visible without JavaScript.
@@ -69,9 +88,11 @@ All motion is turned off for visitors who ask for reduced motion, and all conten
 ## To do
 
 - Confirm the licence for Thesignature, or swap it for a free script font
-- Menu overlay (the MENU button has no design yet)
-- Real links for the categories, stories, Connect and Read about; the email address for "/ connect with Jade"
-- Hook the newsletter form up to a mail service (it doesn't send anything yet)
+- Hook the contact form and the newsletter up to a form/mail service (they show a thank-you but send nothing yet)
+- FAQ answers 01–04 and 06 are placeholders (Figma only has answer 05)
+- Journal post text names "Olivia and James" and "Château de la Valette" while the title says Mary + Ben, Château de Villette
+- "Terms & conditions" link in the footer, real pagination on the journal, links/lightbox on the portfolio grid
+- Some photos cropped from video poster frames are low resolution (Meet Jade photo field, Information doorway)
 - A cover photo for each featured story (four are placeholders)
 - Higher-resolution file for the large intro photo (Figma holds 756×1138 for a 660×933 frame, so it is soft on retina screens)
 - Mobile design review

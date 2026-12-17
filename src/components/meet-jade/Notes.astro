@@ -1,0 +1,86 @@
+---
+// Figma: Meet Jade "Testimonials Section - Horizontal Scroll" (95:9285). The
+// frame is 2880px wide – twice the screen – with the note "Horizontal
+// trigger scroll for images till the end of frame – from right to left".
+// It works like the shared Strip (same data-strip motion: the section pins
+// and scrolling slides the row left until the frame's end shows), but the
+// row also carries quotes, so the markup lives here. Positions are Figma px
+// / 10 in em, measured from the top of the first photo row.
+import Media from '../Media.astro';
+import walk from '../../assets/images/strip-couple-walk.jpg';
+import archRun from '../../assets/images/portfolio/bride-arch-run.jpg';
+import maryBen from '../../assets/images/stories-mary-ben.jpg';
+import orange from '../../assets/images/meet-jade/note-orange.jpg';
+import gardenBride from '../../assets/images/strip-garden-bride.jpg';
+import veil from '../../assets/images/meet-jade/note-veil.jpg';
+import endLow from '../../assets/images/strip-end-low.jpg';
+
+const TOP = 5261; // Figma y of the first row
+const photos = [
+  [walk, 'A couple leaning together on a beach', 62, 5261, 146, 214],
+  [archRun, 'A bride running through a stone archway', 898, 5261, 147, 214],
+  [maryBen, 'A couple lying together in soft pink light', 1735, 5261, 146, 214],
+  [orange, 'A woman in orange resting her face on her hand', 2571, 5261, 147, 214],
+  [gardenBride, 'A bride in a garden by a rust-red wall', 228, 5585, 147, 214],
+  [veil, 'A bride turning under a long veil', 1233, 5585, 147, 214],
+  [endLow, 'A bride on a high wall against the sky', 2237, 5539, 147, 214],
+] as const;
+const quotes = [
+  ['“Somehow, every photograph felt like us. Nothing was forced, and yet everything was so beautifully captured.”', 'Janine & Marc', 395, 5354, 335],
+  ['“There is something so special about the way you notice the little things. We couldn’t have imagined a more beautiful way to remember it.”', 'Marissa & Jake', 1233, 5370, 315],
+  ['“Somehow, every photograph felt like us. Nothing was forced, and yet everything was so beautifully captured.”', 'Bella & Tonny', 2068, 5356, 315],
+  ['“We felt completely at ease from the very beginning. Looking through our gallery felt like experiencing the day all over again.”', 'Torry & Daniel', 730, 5585, 315],
+  ['“We felt completely at ease from the very beginning. Looking through our gallery felt like experiencing the day all over again.”', 'Leslie & John', 1735, 5585, 315],
+] as const;
+const em = (n: number) => `${n / 10}em`;
+const units = (5799 - TOP) / 10;
+---
+<section class="notes" data-strip aria-labelledby="notes-title">
+  <div class="notes__pin">
+    <h2 id="notes-title" class="notes__title lead" data-mask><span class="line"><span class="line__inner">Kind notes, held close</span></span></h2>
+    <div class="notes__view">
+      <div class="notes__track" data-strip-track data-units={units} style={`width:${em(2880)};height:${em(5799 - TOP)}`}>
+        {photos.map(([src, alt, x, y, w, h]) => (
+          <Media src={src} alt={alt} class="notes__photo"
+            style={`left:${em(x)};top:${em(y - TOP)};width:${em(w)};height:${em(h)}`}
+            sizes="(min-width: 1024px) 11vw, 38vw" />
+        ))}
+        {quotes.map(([text, names, x, y, w]) => (
+          <figure class="notes__quote" style={`left:${em(x)};top:${em(y - TOP)};width:${em(w)}`}>
+            <blockquote data-mask data-split>{text}</blockquote>
+            <figcaption class="label" data-mask style="--delay: 0.2s"><span class="line"><span class="line__inner">{names}</span></span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* height is set by motion.js (screen height + distance to travel) */
+  .notes { position: relative; }
+  .notes__pin {
+    position: sticky; top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .notes__title { position: absolute; left: var(--edge); top: 8rem; }
+  .notes__view { position: absolute; left: 0; right: 0; top: 16rem; bottom: 4rem; }
+  /* 1em = 1rem (10 Figma px), shrunk by motion.js if the screen is short */
+  .notes__track {
+    --fit: 1rem;
+    position: absolute; left: 0; top: 0;
+    font-size: var(--fit);
+    transform: translate3d(var(--x, 0px), 0, 0);
+    will-change: transform;
+  }
+  .notes__track :global(.notes__photo), .notes__quote { position: absolute; }
+  .notes__quote { display: grid; row-gap: 1.6em; }
+  .notes__quote blockquote { font-size: min(1.4em, 14px); line-height: 1.25; }
+  .notes__quote figcaption { font-size: min(1.3em, 13px); line-height: 1; }
+
+  @media (min-width: 64em) {
+    .notes__title { left: 6.2rem; top: 14.4rem; }
+    .notes__view { top: 28.3rem; bottom: 3rem; }
+  }
+</style>

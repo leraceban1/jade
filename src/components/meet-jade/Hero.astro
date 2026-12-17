@@ -1,0 +1,96 @@
+---
+// Figma: Meet Jade "About Hero Section 3" (95:9230). "I am" and "Jade Smith"
+// either side of the flip card, the story in short paragraphs, a tall photo
+// and a portrait with a handwritten line (note: "Script text reveal by word
+// – smooth speed"). Desktop positions are page y values from Figma.
+import Media from '../Media.astro';
+import Roll from '../Roll.astro';
+import FlipCard from './FlipCard.astro';
+import ScriptWords from './ScriptWords.astro';
+import street from '../../assets/images/meet-jade/intro-street-reflection.jpg';
+import scarf from '../../assets/images/meet-jade/intro-bride-scarf.jpg';
+---
+<section class="mj-hero" aria-labelledby="mj-title">
+  <h1 id="mj-title" class="mj-hero__title">
+    <span class="mj-hero__iam display" data-mask><span class="line"><span class="line__inner">I am</span></span></span>
+    <span class="mj-hero__name display" data-mask style="--delay: 0.15s"><span class="line"><span class="line__inner">Jade Smith</span></span></span>
+  </h1>
+
+  <FlipCard class="mj-hero__card" />
+
+  <p class="mj-hero__intro" data-mask data-split style="--delay: 0.3s">I’ve always found myself noticing the things that others might overlook. The way afternoon light settles into a room, the familiarity of a gesture, the quiet beauty of people being entirely themselves.</p>
+
+  <div class="mj-hero__story">
+    <p data-mask data-split>Over time, photography became my way of preserving these observations. What began as a fascination with the world around me grew into something much more personal — an opportunity to document human connection and the stories that make each of us who we are.</p>
+    <p data-mask data-split style="--delay: 0.15s">Today, I approach every wedding with the same curiosity and appreciation. Not looking for perfection, but for the moments that carry meaning long after the day has passed.</p>
+  </div>
+
+  <Media src={street} alt="A woman seen through a van window on a city street, reflected in the glass"
+    class="mj-hero__street" sizes="(min-width: 1024px) 34vw, 92vw" />
+
+  <Media src={scarf} alt="Black and white portrait of a bride with a silk scarf and pearls"
+    class="mj-hero__scarf" sizes="(min-width: 1024px) 14vw, 50vw" />
+
+  <ScriptWords class="mj-hero__script" delay={0.3}
+    lines={['i have always been drawn to the beauty of things', 'as they are... in all its beautiful imperfection.']} />
+
+  <a href="/contact/" class="mj-hero__link label" data-mask>
+    <span class="line"><span class="line__inner"><Roll text="/ connect with Jade" /></span></span>
+  </a>
+</section>
+
+<style>
+  /* ---- mobile: one column ---- */
+  .mj-hero {
+    position: relative;
+    padding: 12rem var(--edge) 8rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .mj-hero__title { display: contents; font-weight: 400; }
+  .mj-hero__iam, .mj-hero__name {
+    font-size: min(5.6rem, 100px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+    white-space: nowrap;
+  }
+  .mj-hero__iam { grid-column: 1 / -1; grid-row: 1; }
+  :global(.mj-hero__card) { grid-column: 1 / -1; grid-row: 2; justify-self: center; margin-top: 2.4rem; }
+  .mj-hero__name { grid-column: 1 / -1; grid-row: 3; justify-self: end; margin-top: 2.4rem; }
+  .mj-hero__intro { grid-column: 1 / -1; grid-row: 4; margin: 3.2rem 0 0 auto; max-width: 31.6rem; line-height: 1.25; }
+  .mj-hero__story { grid-column: 1 / -1; grid-row: 5; display: grid; row-gap: 1.25em; line-height: 1.25; margin-top: 6rem; max-width: 31.6rem; }
+  .mj-hero :global(.mj-hero__street) { grid-column: 1 / -1; grid-row: 6; margin-top: 4rem; width: 100%; aspect-ratio: 482 / 726; }
+  .mj-hero :global(.mj-hero__scarf) { grid-column: 1; grid-row: 7; margin-top: 6rem; width: 15rem; height: 22.6rem; }
+  .mj-hero__script {
+    grid-column: 1 / -1; grid-row: 8;
+    margin-top: -6rem; padding-left: 9rem;
+    position: relative;
+    font-family: var(--font-script);
+    font-size: min(3rem, 40px);
+    line-height: 1.15;
+  }
+  .mj-hero__script :global(.sw__line) { display: inline; }
+  .mj-hero__link { grid-column: 1 / -1; grid-row: 9; margin: 3.2rem 0 0 9rem; font-size: var(--fs-mono); line-height: 1; justify-self: start; }
+
+  /* ---- desktop: Figma positions ---- */
+  @media (min-width: 64em) {
+    .mj-hero { display: block; padding: 0; height: 170.5rem; }
+    .mj-hero__iam, .mj-hero__name, :global(.mj-hero__card), .mj-hero__intro, .mj-hero__story,
+    .mj-hero :global(.mj-hero__street), .mj-hero :global(.mj-hero__scarf), .mj-hero__script, .mj-hero__link {
+      position: absolute; margin: 0;
+    }
+    .mj-hero__iam, .mj-hero__name { font-size: min(10rem, 100px); top: 29.9rem; }
+    .mj-hero__iam { left: 6rem; }
+    .mj-hero__name { right: 6rem; }
+    :global(.mj-hero__card) { left: 39.4rem; top: 16.3rem; }
+    .mj-hero__intro { left: 106.5rem; top: 63.5rem; width: 31.6rem; max-width: none; }
+    .mj-hero__story { left: 39.5rem; top: 89.3rem; width: 31.6rem; row-gap: 3rem; }
+    .mj-hero :global(.mj-hero__street) { left: 89.8rem; top: 89.3rem; width: 48.2rem; height: 72.6rem; aspect-ratio: auto; }
+    .mj-hero :global(.mj-hero__scarf) { left: 6rem; top: 121.7rem; width: 19.8rem; height: 29.8rem; }
+    .mj-hero__script { left: 22.8rem; top: 127.3rem; width: 52rem; padding: 0; font-size: min(4rem, 40px); line-height: 1; }
+    .mj-hero__script :global(.sw__line) { display: block; }
+    .mj-hero__link { left: 39.3rem; top: 139.3rem; }
+  }
+</style>

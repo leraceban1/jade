@@ -1,0 +1,135 @@
+---
+// Figma: Meet Jade "Info + Images Section" (95:9270). The top of the section
+// is a video in Figma (note y≈2870: "This is a video for now, convert it to
+// animation") – a loose field of small photos. Here the same field drifts
+// slowly upwards in an endless loop and fades into the page under the
+// statement (Figma "Rectangle 38" gradient). The statement lights up word
+// by word; two text blocks link on to offerings and portfolio.
+import Media from '../Media.astro';
+import Roll from '../Roll.astro';
+import editorials from '../../assets/images/portfolio-editorials.jpg';
+import table from '../../assets/images/stories-table.jpg';
+import night from '../../assets/images/meet-jade/drift-night.jpg';
+import windowCouple from '../../assets/images/journal/couple-window.jpg';
+import veilCouple from '../../assets/images/meet-jade/drift-veil-couple.jpg';
+import sea from '../../assets/images/footer-2.jpg';
+import gardens from '../../assets/images/contact-gardens.jpg';
+import palm from '../../assets/images/meet-jade/drift-palm.jpg';
+import groom from '../../assets/images/meet-jade/drift-groom.jpg';
+import arch from '../../assets/images/meet-jade/drift-arch.jpg';
+
+// One block of the field (Figma px, from the video's poster frame); the
+// block repeats every PERIOD px so the drift loops without a seam.
+const PERIOD = 640;
+const tiles = [
+  [editorials, 'Two faces close together', 110, 20, 130, 144],
+  [table, 'A long table under draped fabric', 386, 10, 123, 166],
+  [night, 'A bride standing in a field at night', 660, 52, 128, 84],
+  [windowCouple, 'A couple by a tall window', 961, 20, 161, 127],
+  [veilCouple, 'A couple kissing under a veil by a lake', 1197, 12, 120, 152],
+  [sea, 'A bride by the sea, in motion', 3, 300, 156, 234],
+  [gardens, 'Formal gardens seen from above', 342, 373, 157, 104],
+  [palm, 'A single palm tree, black and white', 663, 319, 125, 187],
+  [groom, 'A groom watching his bride by a wall', 961, 294, 153, 229],
+  [arch, 'A woman under a stone arch, black and white', 1236, 377, 143, 95],
+] as const;
+const em = (n: number) => `${n}em`;
+---
+<section class="approach">
+  <div class="drift" data-drift aria-hidden="true">
+    <div class="drift__track" data-rise>
+      {[0, 1, 2].map((k) => tiles.map(([src, alt, x, y, w, h]) => (
+        <Media src={src} alt={k === 0 ? alt : ''} rise={false} class="drift__tile"
+          style={`left:${em(x)};top:${em(y + k * PERIOD)};width:${em(w)};height:${em(h)}`}
+          sizes={`(min-width: 1024px) ${Math.round((w / 1440) * 100)}vw, ${Math.round((w / 900) * 100)}vw`} />
+      )))}
+    </div>
+  </div>
+
+  <p class="approach__statement display" data-words>My approach is a blend of documentary observation and an editorial sensibility, allowing me to capture the emotions living within it.</p>
+
+  <div class="approach__block approach__block--right">
+    <p data-mask data-split>I believe the best photographs happen when there is room for things to unfold naturally. My approach is a blend of documentary observation and an editorial sensibility, allowing me to capture both the atmosphere of a moment and the emotions living within it.</p>
+    <p data-mask data-split style="--delay: 0.15s">The result is imagery that feels considered but never forced, elegant but never distant, and deeply personal to the people within it.</p>
+    <a href="/information/" class="approach__link label" data-mask>
+      <span class="line"><span class="line__inner"><Roll text="/ view offerings" /></span></span>
+    </a>
+  </div>
+
+  <div class="approach__block approach__block--left">
+    <p data-mask data-split>Today, I approach every wedding with the same curiosity and appreciation. Not looking for perfection, but for the moments that carry meaning long after the day has passed.</p>
+    <a href="/portfolio/" class="approach__link label" data-mask>
+      <span class="line"><span class="line__inner"><Roll text="/ view portfolio" /></span></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .approach { position: relative; padding: 0 var(--edge) 8rem; overflow: hidden; }
+
+  /* ---- drifting photo field (1em = 1 Figma px) ---- */
+  .drift {
+    --period: 640em;
+    position: relative;
+    margin: 0 calc(var(--edge) * -1);
+    font-size: calc(100vw / 900);
+    height: 810em;
+    overflow: hidden;
+  }
+  .drift__track {
+    position: absolute; top: 0;
+    left: -270em; width: 1440em; height: calc(var(--period) * 3);
+  }
+  .drift__track :global(.drift__tile) { position: absolute; }
+  /* the field moves on an inner layer so the slide-in (data-rise) and the
+     loop do not fight over the same transform */
+  .drift__track { animation: drift 48s linear infinite; }
+  .drift__track:not(.is-in) { animation-play-state: paused; }
+  .drift.is-paused .drift__track { animation-play-state: paused; }
+  @keyframes drift {
+    from { translate: 0 0; }
+    to { translate: 0 calc(var(--period) * -1); }
+  }
+  /* fade into the page (Figma "Rectangle 38") */
+  .drift::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(253, 252, 248, 0) 42%, rgba(253, 252, 248, 0.9) 84%, #fdfcf8 100%);
+    pointer-events: none;
+  }
+
+  .approach__statement {
+    position: relative;
+    margin-top: -6rem;
+    font-size: min(3.2rem, 60px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
+  }
+  .approach__block { position: relative; display: grid; row-gap: 1.25em; line-height: 1.25; }
+  .approach__block--right { margin-top: 5rem; }
+  .approach__block--left { margin-top: 6rem; }
+  .approach__link { margin-top: 1.4rem; font-size: var(--fs-mono); line-height: 1; justify-self: start; }
+
+  @media (min-width: 64em) {
+    .approach { height: 139.7rem; padding: 0; }
+    .drift { margin: 0; font-size: 0.1rem; }
+    .drift__track { left: 0; }
+    .approach__statement { position: absolute; left: 6rem; top: 63.2rem; width: 132rem; margin: 0; font-size: var(--fs-display); }
+    .approach__block { position: absolute; margin: 0; }
+    .approach__block--right { left: 89.8rem; top: 93.2rem; width: 48.2rem; row-gap: 1.8rem; }
+    .approach__block--left { left: 6rem; top: 117rem; width: 45.9rem; }
+    .approach__link { margin-top: 2.6rem; }
+    .approach__block--left .approach__link { margin-top: 1.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drift__track { animation: none; }
+  }
+</style>
+
+<script>
+  // pause the loop while the field is off screen
+  document.querySelectorAll<HTMLElement>('[data-drift]').forEach((el) => {
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([e]) => el.classList.toggle('is-paused', !e.isIntersecting)).observe(el);
+  });
+</script>
