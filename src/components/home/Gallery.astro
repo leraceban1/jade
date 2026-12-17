@@ -1,0 +1,32 @@
+---
+// Figma: homepage "Mini Gallery Section – Horizontal Scroll" (4232px wide).
+import Strip from '../Strip.astro';
+import bride from '../../assets/images/marquee-bride.jpg';
+import bouquet from '../../assets/images/hero-bouquet.jpg';
+import shadows from '../../assets/images/strip-shadows.jpg';
+import walk from '../../assets/images/strip-couple-walk.jpg';
+import detail from '../../assets/images/about-detail.jpg';
+import gardenBride from '../../assets/images/strip-garden-bride.jpg';
+import veil from '../../assets/images/about-veil.jpg';
+import studio from '../../assets/images/strip-bride-studio.jpg';
+import arch from '../../assets/images/strip-arch-wide.jpg';
+import flower from '../../assets/images/stories-flower.jpg';
+import endLow from '../../assets/images/strip-end-low.jpg';
+
+const photos = [
+  [bride, 'Bride lifting her veil', 60, 868, 155, 226],
+  [bouquet, 'A hand holding a white bouquet', 103, 234, 189, 276],
+  [shadows, 'Couple in soft shadow', 481, 353, 493, 712],
+  [walk, 'A couple walking together', 1163, 286, 153, 224],
+  [detail, 'Wedding detail', 1163, 868, 189, 276],
+  [gardenBride, 'Bride in a garden', 1574, 353, 493, 712],
+  [veil, 'Bride lifting her veil outdoors', 2256, 286, 153, 224],
+  [studio, 'Bride in the studio', 2256, 868, 189, 276],
+  [arch, 'A couple under a stone arch', 2579, 353, 1116, 712],
+  [flower, 'A single white flower', 3908, 234, 189, 276],
+  [endLow, 'Wedding detail, black and white', 3865, 868, 155, 226],
+] as const;
+---
+<Strip photos={photos} width={4232} label="Your wedding"
+  lead="Your wedding is not a production, nor is it a collection of moments to be recreated for the camera."
+  mono="It is a day to be lived fully, surrounded by the people who mean the most to you." />

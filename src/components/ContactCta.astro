@@ -5,9 +5,9 @@
 // panel slides up behind it and the type turns white (motion.js toggles
 // .is-dark; scrolling back up undoes it). The statement lights up word by
 // word like the portfolio statement.
-import Media from '../Media.astro';
-import Roll from '../Roll.astro';
-import gardens from '../../assets/images/contact-gardens.jpg';
+import Media from './Media.astro';
+import Roll from './Roll.astro';
+import gardens from '../assets/images/contact-gardens.jpg';
 ---
 <section id="contact" class="contact" data-dark>
   <p class="contact__statement display" data-words>
@@ -20,7 +20,7 @@ import gardens from '../../assets/images/contact-gardens.jpg';
   <div class="contact__text">
     <p data-mask data-split>The intention is never to make your story look like something else, but to reveal the beauty that already exists within it.</p>
     <p data-mask data-split style="--delay: 0.15s">Share as much or as little as feels right. The rest, we can discover together.</p>
-    <a href="mailto:hello@example.com" class="contact__link label" data-mask>
+    <a href="/contact/" class="contact__link label" data-mask>
       <span class="line"><span class="line__inner"><Roll text="/ connect with Jade" /></span></span>
     </a>
   </div>

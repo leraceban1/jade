@@ -38,12 +38,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <ol class="wheel place" style="--x: 6rem; --y: 26rem; --w: 56rem; --h: 40.2rem; --mx: 1.6rem; --my: 8rem; --mw: 35.8rem; --mh: 20rem">
         {stories.map((s, i) => (
           <li class="wheel__name display" style={`--i: ${i}`}>
-            <a href="#">{s.names}</a>
+            <a href="/journal/mary-ben/">{s.names}</a>
           </li>
         ))}
       </ol>
 
-      <a href="#" class="stories__view label place" style="--x: 57.6rem; --y: 47.6rem; --w: 17rem; --mx: 20.4rem; --my: 18.6rem; --mw: 17rem">
+      <a href="/journal/mary-ben/" class="stories__view label place" style="--x: 57.6rem; --y: 47.6rem; --w: 17rem; --mx: 20.4rem; --my: 18.6rem; --mw: 17rem">
         <Roll text="/ view story" />
       </a>
 

@@ -2,14 +2,15 @@
 // Figma: "Footer" (45:1127). The name bar loops again (with its own three
 // photos), then newsletter, navigation and social links, and the legal row.
 import Marquee from './Marquee.astro';
-import Roll from '../Roll.astro';
-import { site } from '../../data/site';
-import f1 from '../../assets/images/footer-1.jpg';
-import f2 from '../../assets/images/footer-2.jpg';
-import f3 from '../../assets/images/footer-3.jpg';
+import Roll from './Roll.astro';
+import { site, pages, social } from '../data/site';
+import f1 from '../assets/images/footer-1.jpg';
+import f2 from '../assets/images/footer-2.jpg';
+import f3 from '../assets/images/footer-3.jpg';
 
-const nav = ['Homepage', 'Meet Jade', 'Information', 'Portfolio', 'Journal', 'Contact'];
-const social = ['Instagram', 'Facebook', 'Pinterest', 'Vimeo'];
+// Footer order follows Figma (differs slightly from the menu)
+const order = ['Homepage', 'Meet Jade', 'Information', 'Portfolio', 'Journal', 'Contact'];
+const nav = order.map((l) => pages.find((p) => p.label === l)!);
 ---
 <footer class="footer">
   <Marquee class="footer__marquee" photos={[
@@ -30,12 +31,12 @@ const social = ['Instagram', 'Facebook', 'Pinterest', 'Vimeo'];
 
     <nav class="footer__list" aria-label="Footer" data-rise>
       <h2 class="label">Navigate</h2>
-      <ul class="mono">{nav.map((n) => <li><a href="#"><Roll text={n} /></a></li>)}</ul>
+      <ul class="mono">{nav.map((n) => <li><a href={n.href}><Roll text={n.label} /></a></li>)}</ul>
     </nav>
 
     <div class="footer__list footer__list--social" data-rise>
       <h2 class="label">Connect</h2>
-      <ul class="mono">{social.map((n) => <li><a href="#"><Roll text={n} /></a></li>)}</ul>
+      <ul class="mono">{social.map((n) => <li><a href={n.href} target="_blank" rel="noopener"><Roll text={n.label} /></a></li>)}</ul>
     </div>
   </div>
 

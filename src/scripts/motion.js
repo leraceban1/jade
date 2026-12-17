@@ -54,6 +54,7 @@ window.addEventListener('resize', () => {
 // ---- Smooth scrolling (Lenis, as on the reference site) -------------------
 if (!reduced) {
   const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
+  window.lenis = lenis; // so overlays (menu) can pause smooth scrolling
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
 }
@@ -153,8 +154,8 @@ const darks = [...document.querySelectorAll('[data-dark]')];
 function layoutStrips() {
   for (const s of strips) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    // 1em = one Figma px × 10, shrunk so the photo area (91 units) fits
-    const fit = Math.min(rem, s.view.clientHeight / 91);
+    // 1em = one Figma px × 10, shrunk so the photo area fits the view
+    const fit = Math.min(rem, s.view.clientHeight / parseFloat(s.track.dataset.units || 91));
     s.track.style.setProperty('--fit', `${fit}px`);
     s.dist = Math.max(0, s.track.offsetWidth - window.innerWidth);
     s.el.style.height = `${window.innerHeight + s.dist}px`;
