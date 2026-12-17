@@ -1,20 +1,25 @@
 ---
 // Figma: "About Section" (29:529). Note: "Add text reveal for the
 // handwritten font" – each handwritten line is written in, left to right.
+// The card is a white sheet with a torn, see-through paper laid over it
+// (Figma 95:9767), overhanging the sheet on every side.
 import Media from '../Media.astro';
 import Lines from '../Lines.astro';
 import Roll from '../Roll.astro';
+import { Image } from 'astro:assets';
+import paper from '../../assets/images/about-paper.png';
 import veil from '../../assets/images/about-veil.jpg';
 import detail from '../../assets/images/about-detail.jpg';
 ---
 <section id="about" class="about">
   <div class="about__panel">
     <article class="card" data-rise>
+      <Image src={paper} alt="" class="card__paper" widths={[600, 1054]} sizes="(min-width: 1024px) 37vw, 90vw" />
       <div class="card__top label">
-        <span aria-hidden="true">/</span>
+        <svg class="card__star" viewBox="0 0 11.2 11.6" aria-hidden="true"><path d="M5.6 11.6C5.2 10.4 4.43 9.23 3.3 8.1 2.23 6.97 1.13 6.2 0 5.8c1.2-.53 2.3-1.33 3.3-2.4C4.3 2.27 5.07 1.13 5.6 0c1.07 2.27 2.93 4.2 5.6 5.8-.87.47-1.8 1.13-2.8 2-.93.87-1.73 1.87-2.4 3l-.4.8Z"/></svg>
         <Lines as="h2" class="card__kicker center"
           lines={['A little less about perfection,', 'a little more about feeling.']} />
-        <span aria-hidden="true">/</span>
+        <svg class="card__star" viewBox="0 0 11.2 11.6" aria-hidden="true"><path d="M5.6 11.6C5.2 10.4 4.43 9.23 3.3 8.1 2.23 6.97 1.13 6.2 0 5.8c1.2-.53 2.3-1.33 3.3-2.4C4.3 2.27 5.07 1.13 5.6 0c1.07 2.27 2.93 4.2 5.6 5.8-.87.47-1.8 1.13-2.8 2-.93.87-1.73 1.87-2.4 3l-.4.8Z"/></svg>
       </div>
 
       <div class="card__middle">
@@ -38,19 +43,29 @@ import detail from '../../assets/images/about-detail.jpg';
 </section>
 
 <style>
-  .about { display: grid; }
-  .about__panel { background: #000; padding: 6rem 1.6rem; display: grid; place-items: center; }
+  .about { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .about__panel { background: #000; padding: 8rem 4.4rem; display: grid; place-items: center; overflow: clip; }
   .about :global(.about__photo) { height: 52rem; }
 
   .card {
+    position: relative;
     background: #fff;
     width: 100%;
-    min-height: 50rem;
+    aspect-ratio: 455 / 638; /* grows taller if the text needs it */
     padding: 2.4rem;
     display: grid;
     grid-template-rows: auto 1fr auto auto;
     row-gap: 2rem;
   }
+  /* the torn paper: 527×703 at (−37, −26) of the 455×638 sheet */
+  .card :global(.card__paper) {
+    position: absolute; z-index: 0;
+    left: -8.13%; top: -4.08%; width: 115.82%; height: 110.19%;
+    max-width: none; object-fit: fill;
+    pointer-events: none;
+  }
+  .card__top, .card__middle, .card__body, .card__links { position: relative; z-index: 1; }
+  .card__star { width: 1.12rem; height: 1.16rem; fill: currentColor; margin-top: 0.03rem; }
   .card__top { display: flex; justify-content: space-between; align-items: start; font-size: var(--fs-card); line-height: 1; }
   .card__kicker { font-size: inherit; font-weight: 500; }
   .card__links { display: flex; justify-content: space-between; font-size: var(--fs-card); line-height: 1; }
