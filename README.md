@@ -22,7 +22,7 @@ Import this repo in Vercel and choose the **Astro** framework preset. The defaul
 
 ## Preview (claude.ai artifact)
 
-A private review copy lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY. To refresh it, run `npm run build`, then `node scripts/make-preview.mjs <outDir>` and publish that folder. The script rewrites links to be relative, renames `_astro/` to `assets/` (the artifact service reserves `_` names) and drops image sizes wider than 1600px.
+A private review copy of all pages lives at https://claude.ai/artifact/7Hqcb4wY1fdMpKU8KuSoEY (for annotating). To refresh it, run `npm run build`, then `node scripts/make-preview.mjs <outDir>` and publish that folder. The script rewrites asset and page links to be relative (`/meet-jade/` → `meet-jade/index.html`), renames `_astro/` to `assets/` (the artifact service reserves `_` names) and keeps one image size per photo (up to 1600px) to stay under the 256-file limit.
 
 ## Structure
 
