@@ -101,6 +101,9 @@ const openIndex = 4;
     font-size: min(12rem, 120px); line-height: 1; letter-spacing: 0.01em;
     font-feature-settings: "ordn" 1, "salt" 1, "case" 1;
   }
+  /* the Q's tail and the swashes reach past the glyph box: give the mask
+     room on every side so nothing is cut (layout unchanged) */
+  .faq__title :global(.line) { padding: 0.1em 0.35em 0.2em 0.1em; margin: -0.1em 0 -0.2em -0.1em; }
 
   @media (min-width: 64em) {
     .faq { height: 89.3rem; }

@@ -3,9 +3,12 @@
 // Note on the black card: "Black container – this is a video for now,
 // convert it to animation". The video shows a stack of photos with the
 // edges of the earlier ones peeking out above the front one. Built as a
-// looping photo deck: every few seconds a new photo rises from the bottom
-// of the card to the front and the others step back (smaller, higher)
-// until the oldest fades away. The script line is written over it.
+// looping photo deck (the video itself can't be exported from Figma). After
+// Lera's review, matching her description of the video: every few seconds a
+// new photo comes into focus at the front – from a blur, with a slight zoom
+// settling – while the others step back (smaller, higher) and the oldest
+// fades away. The front photo keeps zooming in very slowly, and the whole
+// deck floats gently up and down. The script line is written over it.
 import Media from '../Media.astro';
 import Lines from '../Lines.astro';
 import scarf from '../../assets/images/meet-jade/intro-bride-scarf.jpg';
@@ -55,19 +58,28 @@ const deck = [
   .ihero__card { background: #000; overflow: hidden; font-size: 0.828rem; }
   @media (min-width: 64em) { .ihero__card { font-size: 1rem; } }
 
-  .deck { position: absolute; inset: 0; }
+  .deck { position: absolute; inset: 0; animation: deck-float 7s ease-in-out infinite; }
+  @keyframes deck-float { 0%, 100% { translate: 0 0.5em; } 50% { translate: 0 -0.5em; } }
   .deck :global(.deck__card) {
     position: absolute; left: 7.3em; top: 11.6em; width: 16.8em; height: 21.7em;
     transform-origin: 50% 0;
     /* depth 0 = front; each step back sits 8px higher and a little smaller */
     transform: translateY(calc(var(--d) * -0.8em)) scale(calc(1 - var(--d) * 0.07));
     z-index: calc(10 - var(--d));
-    transition: transform 1.4s var(--ease-expo), opacity 0.9s linear;
+    transition: transform 1.8s var(--ease-expo), opacity 1.2s ease, filter 1.8s var(--ease-expo);
   }
-  /* depth 4 = hidden at the back, depth -1 = waiting under the card */
+  /* depth 4 = hidden at the back, depth -1 = waiting at the front, blurred
+     and slightly enlarged, before it comes into focus */
   .deck :global(.deck__card[data-d='4']) { opacity: 0; }
-  .deck :global(.deck__card[data-d='-1']) { transform: translateY(32em); transition: none; z-index: 11; opacity: 1; }
+  .deck :global(.deck__card[data-d='-1']) {
+    transform: scale(1.08); transform-origin: 50% 50%;
+    filter: blur(1.4em); opacity: 0;
+    transition: none; z-index: 11;
+  }
   .deck :global(.deck__card[data-d='0']) { z-index: 11; }
+  /* the front photo drifts closer very slowly while it is shown */
+  .deck :global(.deck__card img) { transition: transform 1.8s var(--ease-expo); }
+  .deck :global(.deck__card[data-d='0'] img) { transform: scale(1.06); transition: transform 5s linear; }
 
   .ihero__script {
     position: absolute; left: 3.8em; top: 31.5em; z-index: 20;
@@ -80,12 +92,14 @@ const deck = [
   .ihero__script :global(.line) { font-size: min(4em, 40px); padding-bottom: 0.25em; margin-bottom: -0.25em; }
 
   @media (prefers-reduced-motion: reduce) {
-    .deck :global(.deck__card) { transition: none; }
+    .deck { animation: none; }
+    .deck :global(.deck__card), .deck :global(.deck__card img) { transition: none; }
+    .deck :global(.deck__card[data-d='0'] img) { transform: none; }
   }
 </style>
 
 <script>
-  // Photo deck: a new photo rises to the front every 3.2s while the card
+  // Photo deck: a new photo comes into focus at the front every 3.6s while the card
   // is on screen. data-d holds each photo's depth (0 front … 4 gone).
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLElement>('[data-deck]').forEach((card) => {
@@ -109,7 +123,7 @@ const deck = [
       depth[back] = 0;
       requestAnimationFrame(() => apply());
     };
-    const start = () => { if (!timer) timer = window.setInterval(step, 3200); };
+    const start = () => { if (!timer) timer = window.setInterval(step, 3600); };
     const stop = () => { clearInterval(timer); timer = undefined; };
     new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(card);
   });
