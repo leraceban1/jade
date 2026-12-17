@@ -2,6 +2,7 @@
 // Figma: Meet Jade "CTA expanded Section" (95:9304). Black section: a photo
 // with a sheet of torn paper over it ("Perhaps there's a story to tell" and
 // a handwritten line, written in), two small photos in the corners.
+// Mobile: the paper sits centred on top of the photo.
 import { Image } from 'astro:assets';
 import Media from '../Media.astro';
 import Lines from '../Lines.astro';
@@ -9,7 +10,7 @@ import Roll from '../Roll.astro';
 import curtain from '../../assets/images/portfolio/bride-curtain.jpg';
 import rail from '../../assets/images/meet-jade/cta-rail.jpg';
 import fabric from '../../assets/images/journal/soft-fabric.jpg';
-import paper from '../../assets/images/contact/note-paper.png';
+import paper from '../../assets/images/about-paper.png'; // Figma 95:9309, updated paper
 
 const star = 'M5.6 11.6C5.2 10.4 4.43 9.23 3.3 8.1 2.23 6.97 1.13 6.2 0 5.8 1.2 5.27 2.3 4.47 3.3 3.4 4.3 2.27 5.07 1.13 5.6 0c1.07 2.27 2.93 4.2 5.6 5.8-.87.47-1.8 1.13-2.8 2-.93.87-1.73 1.87-2.4 3l-.4.8Z';
 ---
@@ -22,7 +23,7 @@ const star = 'M5.6 11.6C5.2 10.4 4.43 9.23 3.3 8.1 2.23 6.97 1.13 6.2 0 5.8 1.2 
       class="story__photo" sizes="(min-width: 1024px) 33vw, 70vw" />
 
     <div class="story__paper" data-rise style="--delay: 0.2s">
-      <Image src={paper} alt="" class="story__paper-img" widths={[600, 1100]} sizes="(min-width: 1024px) 37vw, 90vw" loading="lazy" />
+      <Image src={paper} alt="" class="story__paper-img" widths={[527, 1054]} sizes="(min-width: 1024px) 37vw, 90vw" loading="lazy" />
       <div class="story__top label">
         <svg viewBox="0 0 11.2 11.6" aria-hidden="true"><path d={star} /></svg>
         <Lines as="h2" class="story__kicker" lines={['Perhaps there’s a story to tell.']} delay={0.4} />
@@ -44,17 +45,17 @@ const star = 'M5.6 11.6C5.2 10.4 4.43 9.23 3.3 8.1 2.23 6.97 1.13 6.2 0 5.8 1.2 
   .story :global(.story__corner--a) { left: 0; top: 0; }
   .story :global(.story__corner--b) { right: 0; bottom: 0; }
 
-  .story__art { position: relative; height: 78rem; }
-  .story :global(.story__photo) { position: absolute; left: 0; top: 2rem; width: 26rem; height: 37.6rem; }
+  .story__art { position: relative; display: grid; place-items: center; }
+  .story :global(.story__photo) { grid-area: 1 / 1; width: 100%; aspect-ratio: 470 / 679; }
   /* paper: Figma 527 × 703; everything on it in its own units */
   .story__paper {
-    position: absolute; right: -1rem; top: 31rem;
-    --u: min(0.66rem, 6.6px);
+    grid-area: 1 / 1; position: relative;
+    --u: min(0.6rem, 6.6px);
     font-size: var(--u);
     width: 52.7em; height: 70.3em;
     color: #000;
   }
-  .story__paper :global(.story__paper-img) { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(1.18) saturate(0.6); }
+  .story__paper :global(.story__paper-img) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .story__top {
     position: absolute; left: 8.8em; right: 5.8em; top: 6.5em;
     display: flex; justify-content: space-between; align-items: start;
@@ -75,9 +76,9 @@ const star = 'M5.6 11.6C5.2 10.4 4.43 9.23 3.3 8.1 2.23 6.97 1.13 6.2 0 5.8 1.2 
   @media (min-width: 64em) {
     .story { height: 101.6rem; padding: 0; }
     .story :global(.story__corner) { width: 14.8rem; height: 20.7rem; }
-    .story__art { position: static; height: auto; }
-    .story :global(.story__photo) { left: 30.6rem; top: 17.2rem; width: 47rem; height: 67.9rem; }
-    .story__paper { --u: 1rem; left: 60.7rem; right: auto; top: 15.6rem; }
+    .story__art { position: static; display: block; }
+    .story :global(.story__photo) { position: absolute; aspect-ratio: auto; left: 30.6rem; top: 17.2rem; width: 47rem; height: 67.9rem; }
+    .story__paper { position: absolute; --u: 1rem; left: 60.7rem; top: 15.6rem; }
     .story__kicker { font-size: var(--fs-card); }
     .story__script { font-size: var(--fs-script); }
     .story__link { font-size: var(--fs-card); }

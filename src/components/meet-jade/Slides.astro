@@ -2,8 +2,8 @@
 // Figma: Meet Jade "Mini Slides Section" (95:9281), black, "with love ·
 // photo · by Jade Smith". In Figma the photo is a video (note y≈4508:
 // "This is a video for now, convert it to animation"). Here the frame plays
-// a slow slideshow: every few seconds the next photo is uncovered from the
-// bottom while it settles from a slight zoom, looping while on screen. The
+// a stacked slideshow: every 2.4s the next photo slides up from the bottom
+// over the one before (which sinks back a touch), looping while on screen. The
 // first slide is the video's poster frame (the shuttered façade).
 import Media from '../Media.astro';
 import Lines from '../Lines.astro';
@@ -44,21 +44,23 @@ const slides = [
   .slides__script { font-family: var(--font-script); font-size: min(3.2rem, 40px); line-height: 1; white-space: nowrap; }
   .slides__script--a { justify-self: start; }
   .slides__script--b { justify-self: end; }
-  .slides__frame { position: relative; width: 24.6rem; height: 36.8rem; overflow: hidden; }
+  .slides__frame { position: relative; width: 24.6rem; height: 36.8rem; overflow: hidden; background: #000; }
   .slides__slide {
     position: absolute; inset: 0;
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 1.6s cubic-bezier(0.65, 0, 0.25, 1);
+    transform: translateY(100%);
+    transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
     z-index: 0;
   }
   .slides__slide :global(.slides__img) { width: 100%; height: 100%; }
-  .slides__slide :global(img) { transform: scale(1.12); transition: transform 3.2s var(--ease-expo); }
-  /* the slide coming in sits on top and is uncovered upwards; the one
-     before stays underneath until it is covered */
-  .slides__slide.is-active { clip-path: inset(0 0 0 0); z-index: 2; }
-  .slides__slide.is-active :global(img) { transform: none; }
-  .slides__slide.is-prev { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
-  .slides__slide.is-prev :global(img) { transform: none; }
+  .slides__slide :global(img) { transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), filter 0.9s; }
+  /* the new photo slides up on top; the one before stays in place, sinking
+     back slightly so it reads as a stack */
+  .slides__slide.is-active { transform: none; z-index: 2; }
+  .slides__slide.is-prev { transform: none; z-index: 1; }
+  .slides__slide.is-prev :global(img) { transform: scale(0.94); filter: brightness(0.6); }
+  /* slides waiting their turn drop back below without being seen */
+  .slides__slide:not(.is-active):not(.is-prev),
+  .slides__slide:not(.is-active):not(.is-prev) :global(img) { transition: none; }
 
   @media (min-width: 64em) {
     .slides { display: block; height: 90.7rem; padding: 0; }
@@ -87,7 +89,7 @@ const slides = [
       prev.classList.add('is-prev');
       slides[i].classList.add('is-active');
     };
-    const play = () => { if (!timer) timer = window.setInterval(next, 3200); };
+    const play = () => { if (!timer) timer = window.setInterval(next, 2400); };
     const stop = () => { clearInterval(timer); timer = undefined; };
     if (!('IntersectionObserver' in window)) { play(); return; }
     new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), { threshold: 0.3 }).observe(frame);

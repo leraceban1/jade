@@ -186,12 +186,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* c) Handwriting: each line is "written" left to right, one after another.
       Figma note: "Add text reveal for the handwritten font". */
+/* The clip-path does the masking, so the line itself doesn't clip: script
+   swashes reach well past the line box (Lera: words were cut). Start and
+   end leave room on every side; the start hides everything (110% > 100%). */
+[data-write] .line { overflow: visible; }
 .js [data-write] .line__inner {
-	clip-path: inset(-20% 100% -20% 0);
+	clip-path: inset(-60% 110% -60% -10%);
 	transition: clip-path 1.6s var(--ease-inout);
 	transition-delay: calc(var(--delay, 0s) + var(--i, 0) * 1.1s);
 }
-.js [data-write].is-in .line__inner { clip-path: inset(-20% -5% -20% 0); }
+.js [data-write].is-in .line__inner { clip-path: inset(-60% -10% -60% -10%); }
 
 /* d) Words light up as the block scrolls through the screen.
       Figma note: "Add text reveal effect by words". Opacity, so the dim
